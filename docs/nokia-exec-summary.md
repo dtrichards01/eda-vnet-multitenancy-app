@@ -8,7 +8,13 @@ Let tenants build their own VNET services in their own EDA namespace, on leaf po
 
 ## Summary
 
-The model works end to end on EDA 26.8.1, including the dataplane, but only because a forked Services app enforces it. Isolation of configuration and access is good. The weak point is the **tenant's view of its running service**. With Services' original state handlers it shows `Unknown` and raises no tenant alarms. A fork fix restores status and alarms for L2 services, but traffic, statistics and endpoints still stay in the Platform namespace. A supported product needs platform changes. Five of them (G1 to G4 and G6) are architectural; the rest are small.
+The model works end to end on EDA 26.8.1 with two dev apps: a forked Services app (v7.0.1-xns3) and a new Service Tenancy app.
+
+- Tenants build L2 VNETs in their own namespace on Platform ports granted to them. They are held to their own ports and number ranges, and cannot see or change the Platform or each other.
+- Traffic flows within a tenant and not across tenants.
+- Tenants see their service's real status (Up, Degraded, Down) and their own alarms. A client link failure shows in the tenant namespace and clears on recovery.
+
+The Services app needed changes for this: cross-namespace interface and node references, grant enforcement, and reading leaf state from the Platform namespace. The fork shows each one works on 26.8.1. A supported product needs Nokia to adopt them natively, plus a few things one app cannot do alone: fabric-wide number uniqueness (G3), a reference grant in the core that every app honours (G4), and tenant views of Platform node data such as traffic and endpoints (G6). The other asks are small.
 
 ## What we built
 
@@ -32,8 +38,7 @@ Both apps are dev builds, installed only from a private catalog and registry.
 | Guardrails | Refused, with clear messages: ports not granted, VLANs out of range, numbers out of range (including from a bootstrapped default pool), explicit route targets, and a namespace with no Tenant |
 | Access | Tenant users read and write only their own namespace. The other tenant and the Platform return 403. A tenant can revert its own transactions, but not others' (403); restore is denied |
 | Dataplane | Two tenants used the same subnet on shared leaves. Pings worked within each tenant and failed across tenants (12 of 12 as expected). MACs were learned over EVPN on each tenant's own VNI |
-| Tenant view, original state handlers (fork xns2) | A client link down raised Interface Down and Interface Member Down for the Platform only; tenant-a saw no alarm. tenant-a's BridgeDomain, BridgeInterfaces and VNET stayed `Unknown` while traffic flowed, because the handlers looked for leaf state in the tenant namespace, which has no nodes |
-| Tenant view, state fix (fork xns3) | vnet-a, with its two live clients, shows **Up** and tenant-a has no alarms. Client-1 link down: **`BridgeInterfaceDown-a-client1` and `BridgeDomainDegraded-tenant-a-l2` are raised in tenant-a** and vnet-a goes Degraded; on link up both alarms clear, vnet-a returns to Up, and the clients ping again. tenant-b (no clients, unwired ports) correctly shows Down. Traffic, statistics and endpoint panels are still empty |
+| Tenant view | vnet-a, with two live clients, shows **Up** and tenant-a has no alarms. Client-1 link down: **`BridgeInterfaceDown-a-client1` and `BridgeDomainDegraded-tenant-a-l2` are raised in tenant-a** and vnet-a goes Degraded. On link up both alarms clear, vnet-a returns to Up, and the clients ping again. tenant-b (no clients, unwired ports) shows Down. The fork's state handlers read leaf state from the Platform namespace. Traffic, statistics and endpoint panels stay empty (G6) |
 | Not done | Routed tenant services (IRB, Router) |
 
 ## Asks for Nokia
@@ -46,7 +51,7 @@ Both apps are dev builds, installed only from a private catalog and registry.
 | **G2** | Place tenant services on Platform-owned nodes, including IRB and Router | Core placement assumes service and node share a namespace | Fork field `nodeNamespace`; L2 only |
 | **G3** | Fabric-wide uniqueness across namespaces: EVI, VNI, tunnel index, route targets, VLANs on shared ports, device-level names | Needs a fabric-wide allocator or checks; namespaces are independent today | Held only by fork-enforced tenant ranges. mac-vrf names can still clash |
 | **G4** | Native server-side reference grant: which namespaces may use which Platform resources, enforced for every app, the UI and the API | Must sit in the core to be trusted | Enforced only inside the fork; other apps bypass it |
-| **G6** | Tenant view of service health, alarms, traffic and endpoints that come from Platform nodes, including the Network Client Provider | State intents run in the service's namespace and read node state from that namespace. Tenant services live on Platform-namespace nodes, so every lookup comes back empty. The fork fix (passing `ns=` to the state read) proves the runtime supports it, but every state intent that reads node state needs it, plus statistics, traffic and the Network Client Provider | Original handlers: `Unknown` and no tenant alarms. Fixed handlers: correct L2 status (Up, Degraded on link down) and tenant alarms. Still missing: traffic, statistics, and tenant MACs, which appear in no client table |
+| **G6** | Tenant view of Platform node data for its own services: interface traffic, bridge-domain statistics and endpoints (Network Client Provider). Also adopt the fork's state fix in every Services state handler, including routed services | Status and alarms were fixable inside Services: the state handlers now read leaf state from the node namespace (`eda_state.list_db(..., ns=...)`). Traffic and endpoints are different: they sit in Platform-namespace node tables, and the Network Client Provider reads only nodes in its own namespace. A tenant needs a view filtered to its own ports and services, which no role can express today | With the fork: correct L2 status and alarms in the tenant namespace. Still empty: traffic and statistics panels; tenant MACs appear in no client table |
 
 **Smaller: product changes that are contained**
 
