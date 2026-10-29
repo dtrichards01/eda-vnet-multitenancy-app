@@ -4,14 +4,17 @@
 #   tenant-b: client-5 eth2 (srl-leaf-6 e1-5) 10.99.0.3, client-6 eth2 (srl-leaf-5 e1-6) 10.99.0.4
 # One shared subnet, so a failed cross-tenant ping shows isolation, not a missing route.
 # Platform grants are applied as admin; VNET changes are made as the tenant users. Cleanup removes exactly these.
-# Usage: tnt-r1.sh apply|test|cleanup
+# alarm: takes client-1 eth2 down, compares what admin and tenant-a see (alarms, Interface and BridgeDomain state), then brings it up.
+# R1_TENANTS limits the run, for example R1_TENANTS=tenant-a for the lasting tenant-a demo (DC1 only, no DCI).
+# Usage: [R1_TENANTS="tenant-a tenant-b"] tnt-r1.sh apply|test|alarm|cleanup
 set -eu
-STEP=${1:?apply|test|cleanup}
+STEP=${1:?apply|test|alarm|cleanup}
+R1_TENANTS=${R1_TENANTS:-tenant-a tenant-b}
 SSH=/tmp/k0r4_key_tntr1
 cp /mnt/c/Users/darrenri/.ssh/id_rsa "$SSH"
 chmod 600 "$SSH"
 trap 'rm -f "$SSH"' EXIT
-ssh -i "$SSH" -o StrictHostKeyChecking=accept-new nokia@100.124.186.51 "STEP=$STEP bash -s" << 'REMOTE'
+ssh -i "$SSH" -o StrictHostKeyChecking=accept-new nokia@100.124.186.51 "STEP=$STEP R1_TENANTS='$R1_TENANTS' bash -s" << 'REMOTE'
 set -eu
 K="kubectl --context admin@eda-compute-cluster"
 export EDA=https://100.124.186.55
@@ -24,7 +27,11 @@ ADM=$(curl -sk "$KC/realms/master/protocol/openid-connect/token" \
 CID=$(curl -sk -H "Authorization: Bearer $ADM" "$KC/admin/realms/eda/clients?clientId=eda" | python3 -c 'import json,sys; print(json.load(sys.stdin)[0]["id"])')
 export CSEC=$(curl -sk -H "Authorization: Bearer $ADM" "$KC/admin/realms/eda/clients/$CID/client-secret" | python3 -c 'import json,sys; print(json.load(sys.stdin)["value"])')
 
-HOSTS="client-1:10.99.0.1:tenant-a client-2:10.99.0.2:tenant-a client-5:10.99.0.3:tenant-b client-6:10.99.0.4:tenant-b"
+export R1_TENANTS
+HOSTS=""
+for h in client-1:10.99.0.1:tenant-a client-2:10.99.0.2:tenant-a client-5:10.99.0.3:tenant-b client-6:10.99.0.4:tenant-b; do
+  case " $R1_TENANTS " in *" ${h##*:} "*) HOSTS="$HOSTS $h" ;; esac
+done
 
 clients_up() {
   for h in $HOSTS; do IFS=: read c ip t <<< "$h"
@@ -46,14 +53,17 @@ dataplane() {
   done
   echo "== leaf MAC tables (tenant mac-vrfs)"
   for p in "srl-leaf-1 tenant-a-l2" "srl-leaf-2 tenant-a-l2" "srl-leaf-5 tenant-b-l2" "srl-leaf-6 tenant-b-l2"; do set -- $p
+    case " $R1_TENANTS " in *" ${2%-l2} "*) ;; *) continue ;; esac
     echo "-- $1 $2"
     docker exec "$1" sr_cli -d "show network-instance $2 bridge-table mac-table all" 2>/dev/null | grep -E 'learnt|evpn|Total' | grep -v -E '^\s*$' | head -8 || echo "   (no $2 on $1)"
   done
 }
 
-python3 << 'PY'
+py() {
+STEP=$1 python3 << 'PY'
 import json, os, ssl, time, urllib.parse, urllib.request, urllib.error
 EDA = os.environ["EDA"]; CSEC = os.environ["CSEC"]; STEP = os.environ["STEP"]
+TENANTS = os.environ["R1_TENANTS"].split()
 BASE = "clab-srl-leaf-spine-dcgw"; TG = "tenancy.dtrichards01.github.io"
 ctx = ssl._create_unverified_context()
 def login(user, password):
@@ -99,6 +109,8 @@ GRANTS = {"tenant-a": ["srl-leaf-2-ethernet-1-5", "srl-leaf-1-ethernet-1-6"],
 BIS = {"tenant-a": [("a-client1", "srl-leaf-2-ethernet-1-5"), ("a-client2", "srl-leaf-1-ethernet-1-6")],
        "tenant-b": [("b-client5", "srl-leaf-6-ethernet-1-5"), ("b-client6", "srl-leaf-5-ethernet-1-6")]}
 VNET = {"tenant-a": ("vnet-a", "tenant-a-l2"), "tenant-b": ("vnet-b", "tenant-b-l2")}
+GRANTS = {t: v for t, v in GRANTS.items() if t in TENANTS}
+BIS = {t: v for t, v in BIS.items() if t in TENANTS}
 
 def clean(obj):
     return {"apiVersion": obj["apiVersion"], "kind": obj["kind"],
@@ -138,7 +150,7 @@ if STEP in ("apply", "cleanup"):
 
 if STEP == "test":
     print("== EDA view as each tenant user")
-    for t in ("tenant-a", "tenant-b"):
+    for t in TENANTS:
         tok = login(t, "password")
         name, bd = VNET[t]
         _, v = call(tok, "GET", "/apps/services.eda.nokia.com/v2/namespaces/%s/virtualnetworks/%s" % (t, name))
@@ -147,11 +159,36 @@ if STEP == "test":
         print("  %s VNET %s status=%s | BD %s status=%s | granted=%s" % (
             t, name, brief((v or {}).get("status"), 160), bd, brief({k: (b.get("status") or {}).get(k) for k in ("operationalState", "evi", "vni")}, 160),
             sorted(i["metadata"]["name"] for i in (g.get("items") or []))))
+
+if STEP == "alarm-check":
+    def eql(tok, ns, q):
+        st, res = call(tok, "GET", "/core/query/v1/eql?" + urllib.parse.urlencode({"query": q, "namespaces": ns}))
+        return st, (res.get("data") if isinstance(res, dict) else res)
+    AQ = '.namespace.alarms.v1.alarm fields [ type, severity, kind, resource ] where ( cleared = "false" and suppressed = "false" )'
+    IQ = '.namespace.resources.cr.interfaces_eda_nokia_com.v1.interface fields [ name, status.operationalState ] where ( name = "srl-leaf-2-ethernet-1-5" )'
+    adm = login("admin", "admin"); ta = login("tenant-a", "password")
+    st, al = eql(adm, BASE, AQ)
+    mine = [a for a in al or [] if "leaf-2-ethernet-1-5" in json.dumps(a) or "tenant-a" in json.dumps(a)] if st == 200 else al
+    print("  admin    %-26s alarms about leaf-2 e1-5 / tenant-a: %s" % (BASE, brief(mine, 500)))
+    st, ifs = eql(adm, BASE, IQ)
+    print("  admin    %-26s Interface srl-leaf-2-ethernet-1-5: %s" % (BASE, brief(ifs, 200)))
+    st, al = eql(ta, "tenant-a", AQ)
+    print("  tenant-a %-26s alarms: HTTP %s %s" % ("tenant-a", st, brief(al, 300)))
+    _, b = call(ta, "GET", "/apps/services.eda.nokia.com/v2/namespaces/tenant-a/bridgedomains/tenant-a-l2")
+    _, v = call(ta, "GET", "/apps/services.eda.nokia.com/v2/namespaces/tenant-a/virtualnetworks/vnet-a")
+    print("  tenant-a %-26s BD tenant-a-l2 operationalState=%s, VNET vnet-a operationalState=%s" % (
+        "tenant-a", (b.get("status") or {}).get("operationalState"), ((v or {}).get("status") or {}).get("operationalState")))
 PY
+}
 
 case "$STEP" in
-  apply) echo "== client eth2 addresses"; clients_up; sleep 20; dataplane ;;
-  test) dataplane ;;
-  cleanup) echo "== client eth2 addresses"; clients_down ;;
+  apply) py apply; echo "== client eth2 addresses"; clients_up; sleep 20; dataplane ;;
+  test) py test; dataplane ;;
+  cleanup) py cleanup; echo "== client eth2 addresses"; clients_down ;;
+  alarm)
+    echo "== baseline"; py alarm-check
+    echo "== client-1 eth2 DOWN (srl-leaf-2 e1-5 loses carrier)"; docker exec client-1 ip link set eth2 down; sleep 60; py alarm-check
+    echo "== client-1 eth2 UP"; docker exec client-1 ip link set eth2 up; sleep 60; py alarm-check
+    dataplane ;;
 esac
 REMOTE

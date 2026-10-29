@@ -35,6 +35,18 @@ Spare client links on `clab-srl-leaf-spine-dcgw` were used. Each was up, with no
 - Each leaf's tenant mac-vrf learns its local host's MAC and gets the remote host's MAC over EVPN on the tenant's own VXLAN interface (tenant-a `vxlan0.10000`, tenant-b `vxlan0.11000`, both from the tenant ranges).
 - The EDA tenant view: each user sees only its own Granted Interfaces, and the VNET status lists the right nodes. The BridgeDomain `operationalState` stays `Unknown` while traffic flows. This confirms G6 (P6).
 - Cleanup removed the addresses, BridgeInterfaces and grants. The four leaf ports are back to description and admin-state only.
+- **Live demo (left in place):** tenant-a alone, in DC1 (`R1_TENANTS=tenant-a tnt-r1.sh apply`, transactions 134281 and 134282). client-1 and client-2 ping each other over EVPN. There is no DCI, so DC1 to DC2 traffic is not expected.
+
+### Alarm test (`R1_TENANTS=tenant-a scripts/tnt-r1.sh alarm`)
+
+client-1's `eth2` was taken down for 60 s, which also takes srl-leaf-2 e1-5 down, then brought back up.
+
+| View | Link down | Link back up |
+|---|---|---|
+| admin, Platform namespace | Interface `srl-leaf-2-ethernet-1-5` Down. Alarms: `InterfaceDown` (critical), `InterfaceMemberDown` (major) | Interface Up, alarms cleared, ping restored |
+| tenant-a, own namespace | **No alarms.** BridgeDomain `tenant-a-l2` and VNET `vnet-a` `Unknown` | Unchanged: `Unknown` |
+
+A tenant cannot see a fault on its own service. This is the clearest evidence for G6 (P6). A pre-existing `InterfaceTransceiverDown` alarm on the containerlab port is a lab artefact.
 
 ### R3 result: G7 transaction scoping (`scripts/tnt-r3.sh`)
 
@@ -85,7 +97,7 @@ The namespace dashboard's panels use these EQL tables: `.namespace.alarms.v1.ala
 | P3 | **G3** Fabric-wide uniqueness across namespaces (EVI, VNI, tunnel index, route targets, VLAN and subinterface on shared ports, device names) | Needs a fabric-wide allocator or checks | Per-tenant ranges on the Tenant, enforced by the fork. Explicit route targets refused |
 | P4 | **G4** Native reference grant (Gateway API ReferenceGrant style), enforced for every app, the UI and the API | Must be server-side to be trusted | Enforced only inside our fork, so other apps and direct paths are not covered |
 | P5 | **G5** Tenant-scoped autocomplete for Platform interfaces | UI and platform feature | Granted Interfaces list in the tenant namespace, plus R2 |
-| P6 | **G6** Tenant view of service health, alarms and deviations from Platform nodes | State and alarms live in the Platform namespace | None. Proven in R1 and R5: traffic flows, but the tenant sees BridgeDomain `Unknown` and empty alarm and traffic panels |
+| P6 | **G6** Tenant view of service health, alarms and deviations from Platform nodes | State and alarms live in the Platform namespace | None. Proven in R1, R5 and the alarm test: traffic flows, but the tenant sees BridgeDomain `Unknown`, empty panels, and no alarm when its port goes down |
 | P7 | **G8** Restrict which namespaces an app may write to | Platform security control | None |
 | P8 | **Per-namespace number ranges.** App intents are denied writes to IndexAllocationPool, and Namespace bootstrap copies identical ranges into every namespace, so collisions are the default | Platform change: per-namespace range overrides in `bootstrap`, or allow apps to manage pools | The Platform creates `tenancy-*-pool` in each tenant namespace |
 | P9 | **Bug:** eda-api's Keycloak URL ends in a dot that `NO_PROXY` does not match, so user management fails behind a proxy. Each reinstall drops the fix | Product bug | `scripts/eda-api-noproxy-fix.sh` after every install |
@@ -94,6 +106,12 @@ The namespace dashboard's panels use these EQL tables: `.namespace.alarms.v1.ala
 | P12 | **G7, narrowed by R3:** the transaction summary list and summary reads are not namespace-filtered. Tenants see every transaction's description, user and time. Revert, restore, execution results and inputs are already scoped | Core API change. A role cannot remove it: `urlRules` `none` is ignored for transaction endpoints | Keep descriptions generic; hide the Transactions page from tenant menus (R9, cosmetic only) |
 | P13 | **Endpoints for tenant services (part of G6).** The Network Client Provider only reads nodes in the namespace it watches. Tenant MACs on Platform-owned leaves appear in neither the tenant nor the Platform client table | Services app / NCP change | None (R10 proposed) |
 | P14 | **UI shows pages the user cannot use.** Tenants see Platform and System Administration pages (Transactions, Networks Client Providers) that return "No permission" | UI change: hide navigation entries the user's roles cannot read, or per-role default panels | A personal nav panel per tenant user (R9) |
+
+## Harder to address
+
+G1 to G4 and G6 (P1 to P4 and P6) are architectural. They change how EDA scopes resources, nodes, numbers and state to namespaces, so they cannot be patched in one app. G6 is the one tenants notice first: a working, or broken, service looks `Unknown` to its owner. P8 and P12 to P14 are contained product changes.
+
+Not needed for tenants: IP, IP-in-subnet and subnet allocation pools. Services references only index pools, and IRB addresses are explicit.
 
 ## Out of scope, observed in related lab work
 
