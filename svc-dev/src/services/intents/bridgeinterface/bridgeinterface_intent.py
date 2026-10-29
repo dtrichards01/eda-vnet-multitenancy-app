@@ -139,11 +139,14 @@ def process_cr(cr):
     if len(up_sub_if_list) > 0:
         spec[api_bridgeintfstate.constants.Y_UPLINKS] = up_sub_if_list
 
+    bis_labels = dict(cr_obj.metadata.labels or {})
+    if if_ns is not None:
+        bis_labels['tenancy.dtrichards01.github.io/node-namespace'] = if_ns
     eda.update_cr(
         schema=api_bridgeintfstate.BRIDGEINTERFACESTATE_SCHEMA,
         name=cr_obj.metadata.name,
         spec=spec,
-        labels=cr_obj.metadata.labels)
+        labels=bis_labels or None)
     # get IRB interface if any
     f1 = set()
     f1.add(f'spec.bridgeDomain={cr_obj.spec.bridge_domain}')

@@ -341,11 +341,11 @@ class SrosSubIfBase:
 class SrlSubIfStateBase:
     ENUM_NETINS_INTF_OPER_STATE_UP = 'up'
 
-    def handle_cr(self, schema, resource_name: str, bridgeDomain: str, subif_obj: api_vlanstate.Subinterface):
+    def handle_cr(self, schema, resource_name: str, bridgeDomain: str, subif_obj: api_vlanstate.Subinterface, ns=None):
         sub_if_state_obj = subif_obj.to_input()
         sub_if_extra_params = {}
         sub_if_path = f'.node{{.name=="{subif_obj.node}"}}.{subif_obj.operating_system}.interface{{.name=="{subif_obj.node_interface}"}}.subinterface{{.index=={subif_obj.subinterface_index}}}'
-        sub_if_state = get_state_params(sub_if_path, ['admin-state', 'oper-state', 'oper-down-reason'], False)
+        sub_if_state = get_state_params(sub_if_path, ['admin-state', 'oper-state', 'oper-down-reason'], False, ns=ns)
         sub_if_alarm_name = None
         if sub_if_state is not None:  # pragma: no cover
             sub_if_state_obj[api_vlan.constants.Y_ENABLED] = False if sub_if_state.get('admin-state', 'disable') == 'disable' else True
@@ -363,7 +363,7 @@ class SrlSubIfStateBase:
         bridge_if_down_parent_alarms = []
         nw_inst_intf_name = subif_obj.node_interface + "." + str(subif_obj.subinterface_index)
         bridgeintf_path = f'.node{{.name=="{subif_obj.node}"}}.{subif_obj.operating_system}.network-instance{{.name=="{bridgeDomain}"}}.interface{{.name=="{nw_inst_intf_name}"}}'
-        bridge_if_state = get_state_params(bridgeintf_path, ['oper-state', 'oper-down-reason'], False)
+        bridge_if_state = get_state_params(bridgeintf_path, ['oper-state', 'oper-down-reason'], False, ns=ns)
         sub_if_state_obj[api_vlan.constants.Y_OPERATIONALSTATE] = ENUM_OPER_STATE_UNKNOWN
         if bridge_if_state is not None:  # pragma: no cover
             bridge_if_oper_state = bridge_if_state.get('oper-state', ENUM_OPER_STATE_DOWN)
@@ -387,7 +387,7 @@ class SrlSubIfStateBase:
 class SrosSubIfStateBase:
     ENUM_VPLS_SAP_OPER_STATE_UP = 'up'
 
-    def handle_cr(self, schema, resource_name: str, bridgeDomain: str, subif_obj: api_vlanstate.Subinterface):
+    def handle_cr(self, schema, resource_name: str, bridgeDomain: str, subif_obj: api_vlanstate.Subinterface, ns=None):
         vlan_id = str(subif_obj.vlan_id)
         tag = vlan_id
         if vlan_id == 'any':
@@ -412,7 +412,7 @@ class SrosSubIfStateBase:
             TAG_JSPATH: state_jspath
         }
 
-        sub_if_state = get_state_params(state_jspath, ['oper-state', 'oper-flags'], False)
+        sub_if_state = get_state_params(state_jspath, ['oper-state', 'oper-flags'], False, ns=ns)
         if sub_if_state is not None:
             subif_oper_state = sub_if_state.get('oper-state', ENUM_OPER_STATE_DOWN)
             if subif_oper_state == self.ENUM_VPLS_SAP_OPER_STATE_UP:
@@ -422,7 +422,7 @@ class SrosSubIfStateBase:
             sub_if_state_obj[api_vlan.constants.Y_OPERATIONALSTATE] = subif_oper_state
             sub_if_state_params[TAG_OPER_DOWN_REASON] = sub_if_state.get('oper-flags', '')
 
-        sub_if_admin_state = get_state_params(f'.node{{.name=="{subif_obj.node}"}}.sros.configure.{_path}', ['admin-state'], False)
+        sub_if_admin_state = get_state_params(f'.node{{.name=="{subif_obj.node}"}}.sros.configure.{_path}', ['admin-state'], False, ns=ns)
         if sub_if_admin_state is not None:
             sub_if_state_obj[api_vlan.constants.Y_ENABLED] = False if sub_if_admin_state.get('admin-state', 'disable') == 'disable' else True
 

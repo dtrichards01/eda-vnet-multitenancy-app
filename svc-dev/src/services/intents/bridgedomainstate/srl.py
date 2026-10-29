@@ -4,7 +4,7 @@ from services.intents.common.utils import (
     VNET_LABEL, ENUM_OPER_STATE_DOWN, EdaUtils
 )
 from common.constants import DEFAULT_VXLAN_IF_INDEX
-from utils.state import get_state_params
+from utils.state import get_state_params, list_db_ns
 from utils.paths import get_val_for_first_key
 from services.intents.common.state import StateData
 from services.intents.bridgedomainstate.common import (
@@ -16,15 +16,15 @@ from services.intents.common.imports import (
 
 
 class SrlBaseStateHandler(BridgeDomainStateHandler):
-    def handle_cr(self, cr_obj: bdstate.BridgeDomainState, node: str, vlan_ids: list) -> BridgeDomainStateData:
+    def handle_cr(self, cr_obj: bdstate.BridgeDomainState, node: str, vlan_ids: list, ns=None) -> BridgeDomainStateData:
         bd_name = cr_obj.metadata.name
         bd_configured_name = cr_obj.spec.configured_name
-        self.subscribe_and_store_normdata(cr_obj=cr_obj, node=node)
+        self.subscribe_and_store_normdata(cr_obj=cr_obj, node=node, ns=ns)
         bd_state_path = f'.node{{.name=="{node}"}}.srl.network-instance{{.name=="{bd_configured_name}"}}'
         state_obj = BridgeDomainStateData(network_instance_state=StateData(jspath=bd_state_path))
         bd_state = None
         try:
-            bd_state = next(estate.list_db(
+            bd_state = next(list_db_ns(ns=ns, 
                 path=bd_state_path,
                 fields=[
                     'oper-state',
@@ -44,7 +44,7 @@ class SrlBaseStateHandler(BridgeDomainStateHandler):
             state_obj.vxlan_intf_state = StateData(jspath=vxlan_intf_state_path)
             vxlan_tunnel_state = None
             try:
-                vxlan_tunnel_state = next(estate.list_db(
+                vxlan_tunnel_state = next(list_db_ns(ns=ns, 
                     path=vxlan_intf_state_path,
                     fields=[
                         'oper-state',
@@ -62,14 +62,14 @@ class SrlBaseStateHandler(BridgeDomainStateHandler):
 
         return state_obj
 
-    def subscribe_and_store_normdata(self, cr_obj: bdstate.BridgeDomainState, node: str):
+    def subscribe_and_store_normdata(self, cr_obj: bdstate.BridgeDomainState, node: str, ns=None):
         bd_name = cr_obj.metadata.name
         bd_configured_name = cr_obj.spec.configured_name
         eda_path_pfx = f'.node{{.name=="{node}"}}.normal.services_eda_nokia_com.v2.bridgedomain{{.name=="{bd_name}"}}'
         state_path_pfx = f'.node{{.name=="{node}"}}.srl.network-instance{{.name=="{bd_configured_name}"}}.bridge-table'
 
         # activeEntries for bridgedomain
-        path_state = get_state_params(f'{state_path_pfx}.statistics', ['active-entries', 'total-entries'], False)
+        path_state = get_state_params(f'{state_path_pfx}.statistics', ['active-entries', 'total-entries'], False, ns=ns)
         active_entries = 0
         total_entries = 0
         if path_state is not None:
@@ -81,7 +81,7 @@ class SrlBaseStateHandler(BridgeDomainStateHandler):
         estate.update_db(path=f'{eda_path_pfx}.statistics', value=valuestr)
 
         # duplicate macs detection
-        dup_macs = get_state_params(f'{state_path_pfx}.duplicate-entries.mac', ['address', 'dup-detect-time'], True)
+        dup_macs = get_state_params(f'{state_path_pfx}.duplicate-entries.mac', ['address', 'dup-detect-time'], True, ns=ns)
         for dup_mac in dup_macs:
             address = get_val_for_first_key(dup_mac['path'], "address")
             last_upd = dup_mac['value']['dup-detect-time']

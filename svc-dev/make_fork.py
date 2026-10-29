@@ -1,4 +1,4 @@
-"""Create the dev Services App fork (v7.0.1-xns2) from the extracted upstream v7.0.1 source.
+"""Create the dev Services App fork (v7.0.1-xns3) from the extracted upstream v7.0.1 source.
 
 Adds an optional cross-namespace Interface reference to BridgeInterface (and VirtualNetwork
 bridgeInterfaces), and a nodeNamespace on BridgeDomainDeployment, so a tenant-namespace
@@ -8,6 +8,7 @@ that grants the Interface and VLANs, and EVI/VNI/tunnel index values inside the 
 """
 import json
 import os
+import re
 import shutil
 
 import yaml
@@ -15,7 +16,7 @@ import yaml
 HERE = os.path.dirname(os.path.abspath(__file__))
 UP = os.path.join(HERE, "upstream-v7.0.1")
 SRC = os.path.join(HERE, "src")
-VERSION = "v7.0.1-xns2"
+VERSION = "v7.0.1-xns3"
 TENANCY_GROUP = "tenancy.dtrichards01.github.io"
 
 IFNS_DESC = ("Namespace of the Interface. Defaults to the namespace of this resource. "
@@ -271,6 +272,80 @@ for rel in ("services/intents/bridgedomaindeployment/srl.py", "services/intents/
           "        EdaUtils.update_node_config(name=f'bddcfg-{bd_cr_obj.metadata.name}-{node_name}', node_name=node_name,\n"
           "                                    configs=configs, config_ns=config_ns, owner_ns=owner_ns)\n")
 
+# ---- state: read node state from the node namespace (xns3) ---------------
+NODENS_LABEL = TENANCY_GROUP + "/node-namespace"
+patch("utils/state.py", "def get_state_params(path: str, field_list: list, isleaflist: bool):\n",
+      "def list_db_ns(path: str, fields: list, ns=None):\n"
+      "    if ns:\n"
+      "        return estate.list_db(path=path, fields=fields, ns=ns)\n"
+      "    return estate.list_db(path=path, fields=fields)\n\n\n"
+      "def get_state_params(path: str, field_list: list, isleaflist: bool, ns=None):\n")
+patch("utils/state.py", "            stateresult_list = estate.list_db(\n                path=path,\n                fields=field_list,\n            )\n",
+      "            stateresult_list = list_db_ns(path=path, fields=field_list, ns=ns)\n")
+patch("utils/state.py", "            stateresult = next(estate.list_db(\n                path=path,\n                fields=field_list,\n            ))\n",
+      "            stateresult = next(list_db_ns(path=path, fields=field_list, ns=ns))\n")
+
+
+def ns_reads(rel, start=None, end=None):
+    path = os.path.join(SRC, rel)
+    text = open(path, encoding="utf-8").read()
+    a = text.index(start) if start else 0
+    b = text.index(end) if end else len(text)
+    body = re.sub(r"get_state_params\((.*), (True|False)\)", r"get_state_params(\1, \2, ns=ns)", text[a:b])
+    body = body.replace("estate.list_db(", "list_db_ns(ns=ns, ")
+    with open(path, "w", encoding="utf-8", newline="\n") as f:
+        f.write(text[:a] + body + text[b:])
+
+
+for rel in ("services/intents/bridgedomainstate/srl.py", "services/intents/bridgedomainstate/sros.py"):
+    patch(rel, "from utils.state import get_state_params\n", "from utils.state import get_state_params, list_db_ns\n")
+    patch(rel, "node: str, vlan_ids: list) -> BridgeDomainStateData:\n", "node: str, vlan_ids: list, ns=None) -> BridgeDomainStateData:\n")
+    patch(rel, "self.subscribe_and_store_normdata(cr_obj=cr_obj, node=node)\n", "self.subscribe_and_store_normdata(cr_obj=cr_obj, node=node, ns=ns)\n")
+    patch(rel, "def subscribe_and_store_normdata(self, cr_obj: bdstate.BridgeDomainState, node: str):\n",
+          "def subscribe_and_store_normdata(self, cr_obj: bdstate.BridgeDomainState, node: str, ns=None):\n")
+    ns_reads(rel)
+
+S = "services/intents/common/subifbase.py"
+patch(S, "class SrlSubIfStateBase:\n    ENUM_NETINS_INTF_OPER_STATE_UP = 'up'\n\n"
+         "    def handle_cr(self, schema, resource_name: str, bridgeDomain: str, subif_obj: api_vlanstate.Subinterface):\n",
+      "class SrlSubIfStateBase:\n    ENUM_NETINS_INTF_OPER_STATE_UP = 'up'\n\n"
+      "    def handle_cr(self, schema, resource_name: str, bridgeDomain: str, subif_obj: api_vlanstate.Subinterface, ns=None):\n")
+patch(S, "class SrosSubIfStateBase:\n    ENUM_VPLS_SAP_OPER_STATE_UP = 'up'\n\n"
+         "    def handle_cr(self, schema, resource_name: str, bridgeDomain: str, subif_obj: api_vlanstate.Subinterface):\n",
+      "class SrosSubIfStateBase:\n    ENUM_VPLS_SAP_OPER_STATE_UP = 'up'\n\n"
+      "    def handle_cr(self, schema, resource_name: str, bridgeDomain: str, subif_obj: api_vlanstate.Subinterface, ns=None):\n")
+ns_reads(S, "class SrlSubIfStateBase:", "class EosSubIfBase:")
+
+# BridgeDomainDeployment records the node namespace on the BridgeDomain node entry.
+patch(D, "            'configs': [{'path': path, 'config': json.dumps({'name': cr_obj.spec.node, 'operatingSystem': node_cr['spec'].get(TAG_OS)})}]\n",
+      "            'configs': [{'path': path, 'config': json.dumps(dict({'name': cr_obj.spec.node, 'operatingSystem': node_cr['spec'].get(TAG_OS)},\n"
+      "                                                                 **({'nodeNamespace': node_ns} if node_ns else {})))}]\n")
+B = "services/intents/bridgedomainstate/bridgedomainstate_intent.py"
+patch(B, "            bd_state_obj = state_handler.handle_cr(cr_obj=cr_obj, node=node_name, vlan_ids=vlan_ids)\n",
+      "            node_ns = val.get('nodeNamespace')\n"
+      "            if node_ns:\n"
+      "                bd_state_obj = state_handler.handle_cr(cr_obj=cr_obj, node=node_name, vlan_ids=vlan_ids, ns=node_ns)\n"
+      "            else:\n"
+      "                bd_state_obj = state_handler.handle_cr(cr_obj=cr_obj, node=node_name, vlan_ids=vlan_ids)\n")
+
+# BridgeInterface labels its BridgeInterfaceState with the Interface namespace.
+patch(I, "    eda.update_cr(\n        schema=api_bridgeintfstate.BRIDGEINTERFACESTATE_SCHEMA,\n"
+         "        name=cr_obj.metadata.name,\n        spec=spec,\n        labels=cr_obj.metadata.labels)\n",
+      "    bis_labels = dict(cr_obj.metadata.labels or {})\n"
+      "    if if_ns is not None:\n"
+      "        bis_labels['%s'] = if_ns\n"
+      "    eda.update_cr(\n        schema=api_bridgeintfstate.BRIDGEINTERFACESTATE_SCHEMA,\n"
+      "        name=cr_obj.metadata.name,\n        spec=spec,\n        labels=bis_labels or None)\n" % NODENS_LABEL)
+BS = "services/intents/bridgeinterfacestate/bridgeinterfacestate_intent.py"
+patch(BS, "    jspaths = []\n    for subif_obj in cr_obj.spec.subinterfaces:\n        state_handler = get_state_handler(subif_obj.operating_system)\n"
+          "        sub_if_state_obj, sub_if_extra_params = state_handler.handle_cr(schema=api_bridgeintf.BRIDGEINTERFACE_SCHEMA, resource_name=cr_obj.metadata.name, bridgeDomain=cr_obj.spec.bridge_domain_configured_name, subif_obj=subif_obj)\n",
+      "    jspaths = []\n"
+      "    node_ns = ((cr.get('metadata') or {}).get('labels') or {}).get('%s')\n"
+      "    ns_args = {'ns': node_ns} if node_ns else {}\n"
+      "    for subif_obj in cr_obj.spec.subinterfaces:\n        state_handler = get_state_handler(subif_obj.operating_system)\n"
+      "        sub_if_state_obj, sub_if_extra_params = state_handler.handle_cr(schema=api_bridgeintf.BRIDGEINTERFACE_SCHEMA, resource_name=cr_obj.metadata.name, bridgeDomain=cr_obj.spec.bridge_domain_configured_name, subif_obj=subif_obj, **ns_args)\n"
+      % NODENS_LABEL)
+
 # ---- manifest, docs, PROJECT --------------------------------------------
 inst = yaml.safe_load(open(os.path.join(HERE, "installed-manifest-v7.0.1.yaml")))
 spec = inst["spec"]
@@ -291,7 +366,9 @@ files = {
                  "and VirtualNetwork bridgeInterfaces. Lab prototype for the Service Tenancy design, not for production.\n" % VERSION,
     "LICENSE.md": "Nokia proprietary. Lab use only.\n",
     "SUPPORT.md": "# Support\n\nUnsupported dev build. Reinstall Services v7.0.1 from the built-in catalog to revert.\n",
-    "CHANGELOG.md": "# Changelog\n\n## %s\n\n- Cross-namespace use needs a Tenant (%s) in the Platform namespace: the Interface and VLANs must be "
+    "CHANGELOG.md": "# Changelog\n\n## %s\n\n- BridgeDomain and BridgeInterface state is read from the node namespace, so tenant "
+                    "resources on Platform nodes report real operational state, alarms and statistics.\n\n"
+                    "## v7.0.1-xns2\n\n- Cross-namespace use needs a Tenant (%s) in the Platform namespace: the Interface and VLANs must be "
                     "granted, EVI/VNI/tunnel index must be inside the tenant ranges, and explicit route targets are rejected.\n\n"
                     "## v7.0.1-xns1\n\n- BridgeInterface `spec.interfaceNamespace` (also in VirtualNetwork bridgeInterfaces).\n"
                     "- BridgeDomainDeployment `spec.nodeNamespace`.\n- Node config for those resources is written to the Interface namespace.\n"

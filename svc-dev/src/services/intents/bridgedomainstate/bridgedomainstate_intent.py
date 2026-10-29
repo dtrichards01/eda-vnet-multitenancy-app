@@ -87,7 +87,11 @@ def process_state_cr(cr):
             node_name = parser.get_last_value()  # last key is node name
             vlan_ids = list(bd_vlans_ids.get(node_name, set()))
             state_handler = get_state_handler(val['operatingSystem'])
-            bd_state_obj = state_handler.handle_cr(cr_obj=cr_obj, node=node_name, vlan_ids=vlan_ids)
+            node_ns = val.get('nodeNamespace')
+            if node_ns:
+                bd_state_obj = state_handler.handle_cr(cr_obj=cr_obj, node=node_name, vlan_ids=vlan_ids, ns=node_ns)
+            else:
+                bd_state_obj = state_handler.handle_cr(cr_obj=cr_obj, node=node_name, vlan_ids=vlan_ids)
             nodes_names.append(node_name)
             if bd_state_obj.network_instance_state.oper_state == ENUM_OPER_STATE_DOWN:
                 num_bd_oper_down += 1

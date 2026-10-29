@@ -45,7 +45,8 @@ def process_cr(cr):
 
         path = f'.apps.bridgedomain{{.name=="{cr_obj.spec.bridge_domain}"}}.node{{.name=="{cr_obj.spec.node}"}}'
         state_config_spec = {
-            'configs': [{'path': path, 'config': json.dumps({'name': cr_obj.spec.node, 'operatingSystem': node_cr['spec'].get(TAG_OS)})}]
+            'configs': [{'path': path, 'config': json.dumps(dict({'name': cr_obj.spec.node, 'operatingSystem': node_cr['spec'].get(TAG_OS)},
+                                                                 **({'nodeNamespace': node_ns} if node_ns else {})))}]
         }
         eda.update_cr(
             schema=api_stateconfig.STATECONFIG_SCHEMA,

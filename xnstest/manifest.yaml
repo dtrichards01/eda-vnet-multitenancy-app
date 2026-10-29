@@ -7,7 +7,7 @@ spec:
   version: v1alpha1
   title: Cross Namespace Test
   description: Throwaway probe for the Service Tenancy design. Tests whether an app intent can read and write resources in another namespace.
-  image: ghcr.io/dtrichards01/private-eda-registry/xnstest:v0.1.0
+  image: ghcr.io/dtrichards01/private-eda-registry/xnstest:v0.1.1
   author: dtrichards01
   gitPathPrefix: /
   supportedEndpoints:
@@ -55,6 +55,11 @@ spec:
         type: config
         trigger:
           kind: CrossNsProbe
+    - script:
+        path: xnstest/intents/crossnsresult/state_intent.py
+        type: state
+        trigger:
+          kind: CrossNsResult
   dependencies:
     - file:
         path: xnstest/intents

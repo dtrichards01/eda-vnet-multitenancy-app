@@ -33,9 +33,11 @@ def process_state_cr(cr):
     parent_alarms = set()
     vendor_specific_down_reasons = ''
     jspaths = []
+    node_ns = ((cr.get('metadata') or {}).get('labels') or {}).get('tenancy.dtrichards01.github.io/node-namespace')
+    ns_args = {'ns': node_ns} if node_ns else {}
     for subif_obj in cr_obj.spec.subinterfaces:
         state_handler = get_state_handler(subif_obj.operating_system)
-        sub_if_state_obj, sub_if_extra_params = state_handler.handle_cr(schema=api_bridgeintf.BRIDGEINTERFACE_SCHEMA, resource_name=cr_obj.metadata.name, bridgeDomain=cr_obj.spec.bridge_domain_configured_name, subif_obj=subif_obj)
+        sub_if_state_obj, sub_if_extra_params = state_handler.handle_cr(schema=api_bridgeintf.BRIDGEINTERFACE_SCHEMA, resource_name=cr_obj.metadata.name, bridgeDomain=cr_obj.spec.bridge_domain_configured_name, subif_obj=subif_obj, **ns_args)
         nodes.add(subif_obj.node)
         if sub_if_state_obj[TAG_OPER_STATE] == ENUM_OPER_STATE_DOWN:
             num_subinterfaces_oper_down += 1

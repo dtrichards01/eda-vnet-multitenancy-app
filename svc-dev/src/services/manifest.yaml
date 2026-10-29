@@ -579,13 +579,13 @@ spec:
       image: ghcr.io/nokia-eda/apps/services@sha256:1c6ea33542b8223cd73569aba77451390e2c13c8f44801a8cf96214a4aae2595
       name: networksclientprovider
       pullSecret: appstore-eda-apps-registry-image-pull
-  description: 'DEV BUILD v7.0.1-xns2 of the Nokia Services app. Adds interfaceNamespace on BridgeInterface, enforced by Service Tenancy grants, for the Service Tenancy prototype. Not for production.
+  description: 'DEV BUILD v7.0.1-xns3 of the Nokia Services app. Adds interfaceNamespace on BridgeInterface, enforced by Service Tenancy grants, for the Service Tenancy prototype. Not for production.
 
     '
   gitPathPrefix: /
   gitReference: 80806fefb97935889b3016cd1b08930d811cee90
   group: services.eda.nokia.com
-  image: ghcr.io/dtrichards01/private-eda-registry/services:v7.0.1-xns2
+  image: ghcr.io/dtrichards01/private-eda-registry/services:v7.0.1-xns3
   requirements:
   - appId: protocols.eda.nokia.com
     state: Present
