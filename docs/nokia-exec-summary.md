@@ -8,7 +8,7 @@ Let tenants build their own VNET services in their own EDA namespace, on leaf po
 
 ## Summary
 
-The model works end to end on EDA 26.8.1, including the dataplane, but only because a forked Services app enforces it. Isolation of configuration and access is good. The weak point is the **tenant's view of its running service**. Stock Services reports it as `Unknown` with no alarms. A fork fix restores status and alarms for L2 services, but traffic, statistics and endpoints still stay in the Platform namespace. A supported product needs platform changes. Five of them (G1 to G4 and G6) are architectural; the rest are small.
+The model works end to end on EDA 26.8.1, including the dataplane, but only because a forked Services app enforces it. Isolation of configuration and access is good. The weak point is the **tenant's view of its running service**. With Services' original state handlers it shows `Unknown` and raises no tenant alarms. A fork fix restores status and alarms for L2 services, but traffic, statistics and endpoints still stay in the Platform namespace. A supported product needs platform changes. Five of them (G1 to G4 and G6) are architectural; the rest are small.
 
 ## What we built
 
@@ -32,8 +32,8 @@ Both apps are dev builds, installed only from a private catalog and registry.
 | Guardrails | Refused, with clear messages: ports not granted, VLANs out of range, numbers out of range (including from a bootstrapped default pool), explicit route targets, and a namespace with no Tenant |
 | Access | Tenant users read and write only their own namespace. The other tenant and the Platform return 403. A tenant can revert its own transactions, but not others' (403); restore is denied |
 | Dataplane | Two tenants used the same subnet on shared leaves. Pings worked within each tenant and failed across tenants (12 of 12 as expected). MACs were learned over EVPN on each tenant's own VNI |
-| Tenant view, stock state handlers | A client link down raised alarms only for the Platform. tenant-a's BridgeDomain, BridgeInterfaces and VNET stayed `Unknown` while traffic flowed, because the handlers looked for leaf state in the tenant namespace |
-| Tenant view, fork fix | vnet-a shows **Degraded** (client ports Up, unwired demo ports Down) and tenant-b shows Down. The client link down raised **`BridgeInterfaceDown-a-client1` in tenant-a**, which cleared on link up. Traffic, statistics and endpoint panels are still empty |
+| Tenant view, original state handlers (fork xns2) | A client link down raised Interface Down and Interface Member Down for the Platform only; tenant-a saw no alarm. tenant-a's BridgeDomain, BridgeInterfaces and VNET stayed `Unknown` while traffic flowed, because the handlers looked for leaf state in the tenant namespace, which has no nodes |
+| Tenant view, state fix (fork xns3) | vnet-a, with its two live clients, shows **Up** and tenant-a has no alarms. Client-1 link down: **`BridgeInterfaceDown-a-client1` is raised in tenant-a** and vnet-a goes Degraded; on link up the alarm clears and vnet-a returns to Up. tenant-b (no clients, unwired ports) correctly shows Down. Traffic, statistics and endpoint panels are still empty |
 | Not done | Routed tenant services (IRB, Router) |
 
 ## Asks for Nokia
@@ -46,7 +46,7 @@ Both apps are dev builds, installed only from a private catalog and registry.
 | **G2** | Place tenant services on Platform-owned nodes, including IRB and Router | Core placement assumes service and node share a namespace | Fork field `nodeNamespace`; L2 only |
 | **G3** | Fabric-wide uniqueness across namespaces: EVI, VNI, tunnel index, route targets, VLANs on shared ports, device-level names | Needs a fabric-wide allocator or checks; namespaces are independent today | Held only by fork-enforced tenant ranges. mac-vrf names can still clash |
 | **G4** | Native server-side reference grant: which namespaces may use which Platform resources, enforced for every app, the UI and the API | Must sit in the core to be trusted | Enforced only inside the fork; other apps bypass it |
-| **G6** | Tenant view of service health, alarms, traffic and endpoints that come from Platform nodes, including the Network Client Provider | State intents run in the service's namespace and read node state from that namespace. Tenant services live on Platform-namespace nodes, so every lookup comes back empty. The fork fix (passing `ns=` to the state read) proves the runtime supports it, but every state intent that reads node state needs it, plus statistics, traffic and the Network Client Provider | Stock: `Unknown` and no tenant alarms. Fork: correct L2 status and tenant alarms. Still missing: traffic, statistics, and tenant MACs, which appear in no client table |
+| **G6** | Tenant view of service health, alarms, traffic and endpoints that come from Platform nodes, including the Network Client Provider | State intents run in the service's namespace and read node state from that namespace. Tenant services live on Platform-namespace nodes, so every lookup comes back empty. The fork fix (passing `ns=` to the state read) proves the runtime supports it, but every state intent that reads node state needs it, plus statistics, traffic and the Network Client Provider | Original handlers: `Unknown` and no tenant alarms. Fixed handlers: correct L2 status (Up, Degraded on link down) and tenant alarms. Still missing: traffic, statistics, and tenant MACs, which appear in no client table |
 
 **Smaller: product changes that are contained**
 
@@ -65,8 +65,8 @@ Not needed for tenants: IP, IP-in-subnet and subnet allocation pools. Services r
 
 - Users `tenant-a` and `tenant-b` (lab password `password`). Each sees only its own namespace.
 - tenant-a's VNET `vnet-a` has two live clients in DC1: client-1 on srl-leaf-2 e1-5 and client-2 on srl-leaf-1 e1-6, at 10.99.0.1 and 10.99.0.2. They ping each other over EVPN. There is no DCI, so DC1 to DC2 is out of scope.
-- vnet-a shows Degraded, because the demo also grants unwired ports.
-- `scripts/tnt-r1.sh alarm` (with `R1_TENANTS=tenant-a`) repeats the alarm test; `cleanup` removes the clients. `scripts/tnt-state-diag.sh` compares tenant status with the leaf state.
+- vnet-a holds only the two client attachments and shows Up with no alarms. Unwired demo ports stay granted to the tenant but are not attached.
+- `scripts/tnt-r1.sh alarm` (with `R1_TENANTS=tenant-a`) repeats the alarm test. `prune` removes non-client attachments; `cleanup` removes the clients. `scripts/tnt-state-diag.sh` compares tenant status with the leaf state.
 
 ## Handover
 

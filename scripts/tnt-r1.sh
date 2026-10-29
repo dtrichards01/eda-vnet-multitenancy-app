@@ -6,9 +6,10 @@
 # Platform grants are applied as admin; VNET changes are made as the tenant users. Cleanup removes exactly these.
 # alarm: takes client-1 eth2 down, compares what admin and tenant-a see (alarms, Interface and BridgeDomain state), then brings it up.
 # R1_TENANTS limits the run, for example R1_TENANTS=tenant-a for the lasting tenant-a demo (DC1 only, no DCI).
-# Usage: [R1_TENANTS="tenant-a tenant-b"] tnt-r1.sh apply|test|alarm|cleanup
+# prune: as the tenant user, removes every BridgeInterface except the clients from the VNET (unwired demo ports).
+# Usage: [R1_TENANTS="tenant-a tenant-b"] tnt-r1.sh apply|test|alarm|prune|cleanup
 set -eu
-STEP=${1:?apply|test|alarm|cleanup}
+STEP=${1:?apply|test|alarm|prune|cleanup}
 R1_TENANTS=${R1_TENANTS:-tenant-a tenant-b}
 SSH=/tmp/k0r4_key_tntr1
 cp /mnt/c/Users/darrenri/.ssh/id_rsa "$SSH"
@@ -148,6 +149,22 @@ if STEP in ("apply", "cleanup"):
             v["spec"]["interfaces"] = [x for x in v["spec"].get("interfaces") or [] if x.get("interface") not in ports]
             txn(adm, "admin", "Tenant %s: remove client port grants" % t, v)
 
+if STEP == "prune":
+    print("== tenant users: keep only the client BridgeInterfaces in their VNET")
+    for t, bis in BIS.items():
+        tok = login(t, "password")
+        name, bd = VNET[t]
+        st, cur = call(tok, "GET", "/apps/services.eda.nokia.com/v2/namespaces/%s/virtualnetworks/%s" % (t, name))
+        if st != 200:
+            print("  %s GET %s: %s %s" % (t, name, st, brief(cur))); continue
+        v = clean(cur); names = {n for n, _ in bis}
+        rows = v["spec"].get("bridgeInterfaces") or []
+        drop = sorted(b.get("name") for b in rows if b.get("name") not in names)
+        if not drop:
+            print("  %s/%s: nothing to remove" % (t, name)); continue
+        v["spec"]["bridgeInterfaces"] = [b for b in rows if b.get("name") in names]
+        txn(tok, t, "%s/%s: remove %s" % (t, name, ", ".join(drop)), v)
+
 if STEP == "test":
     print("== EDA view as each tenant user")
     for t in TENANTS:
@@ -184,6 +201,7 @@ PY
 case "$STEP" in
   apply) py apply; echo "== client eth2 addresses"; clients_up; sleep 20; dataplane ;;
   test) py test; dataplane ;;
+  prune) py prune; sleep 30; py alarm-check ;;
   cleanup) py cleanup; echo "== client eth2 addresses"; clients_down ;;
   alarm)
     echo "== baseline"; py alarm-check
