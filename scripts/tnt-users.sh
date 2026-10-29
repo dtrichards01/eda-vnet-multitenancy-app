@@ -2,7 +2,8 @@
 # Tenant users for the Service Tenancy demo: one Role, group and user per tenant namespace.
 # Users tenant-a / tenant-b (password "password", lab only) can build VNETs in their own namespace only.
 # The role's tableRules let the namespace dashboard show the tenant's own alarms and node state (none: nodes are Platform-owned).
-# Tenants may create their own IndexAllocationPools; the Services fork refuses numbers outside the Tenant ranges.
+# Tenants read only their three Platform-provided pools (tnt-trim-pools.sh removes the rest). With pools set to
+# readWrite, the pools step shows the fork still refuses numbers outside the Tenant ranges.
 # Usage: tnt-users.sh apply|test|dash|pools|delete   (dash: dashboard EQL as each tenant; pools: tenant-owned pool test)
 set -eu
 STEP=${1:?apply|test|dash|pools|delete}
@@ -63,7 +64,7 @@ def role(ns):
         "resourceRules": [
             {"apiGroups": ["services.eda.nokia.com"], "resources": ["virtualnetworks", "bridgedomains", "bridgeinterfaces", "vlans"], "permissions": "readWrite"},
             {"apiGroups": ["services.eda.nokia.com"], "resources": ["*"], "permissions": "read"},
-            {"apiGroups": ["core.eda.nokia.com"], "resources": ["indexallocationpools"], "permissions": "readWrite"},
+            {"apiGroups": ["core.eda.nokia.com"], "resources": ["indexallocationpools"], "permissions": "read"},
             {"apiGroups": [TG], "resources": ["grantedinterfaces"], "permissions": "read"},
         ],
         "tableRules": [{"path": ".namespace.resources.**", "permissions": "read"},

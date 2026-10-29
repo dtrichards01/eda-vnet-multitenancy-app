@@ -28,7 +28,7 @@ Both apps are dev builds, installed only from a private catalog and registry.
 2. **Service Tenancy v0.2.2**, a new app (`tenancy.dtrichards01.github.io`):
    - `Tenant`, in the Platform namespace: interface grants (by name or label selector, untagged and VLANs) and EVI, VNI and tunnel index ranges. Overlaps with Platform pools or other tenants are rejected. Its status lists the ports the grants resolve to.
    - `GrantedInterface`, read-only, in the tenant namespace: what the tenant may use, without read access to the Platform namespace.
-3. **Tenant access**: namespaces created with `bootstrap.fromNamespace`. Each tenant user has a role, `vnet-builder`, which allows building VNETs, creating the tenant's own allocation pools and reading its own state tables, in its own namespace only.
+3. **Tenant access**: namespaces created with `bootstrap.fromNamespace`. Each tenant user has a role, `vnet-builder`, which allows building VNETs and reading its own state tables, in its own namespace only. A tenant namespace holds only the three pools an L2 VNET uses (EVI, VNI, tunnel index), set by the Platform to the tenant's ranges and read-only to the tenant. The other 25 pools that bootstrap copied in were removed.
 
 ## What we proved
 
@@ -43,7 +43,7 @@ Both apps are dev builds, installed only from a private catalog and registry.
 
 ## Asks for Nokia
 
-G numbers are platform gaps. G1 to G8 are from the v2.0 requirements document, Section 20; G9 and G10 were found in testing. B numbers are product bugs.
+G numbers are platform gaps. G1 to G8 are from the v2.0 requirements document, Section 20; G9 to G11 were found in testing. B numbers are product bugs.
 
 **Harder: architectural changes, needed for a supported product**
 
@@ -54,6 +54,9 @@ G numbers are platform gaps. G1 to G8 are from the v2.0 requirements document, S
 | **G3** | Fabric-wide uniqueness across namespaces: EVI, VNI, tunnel index, route targets, VLANs on shared ports, device-level names | Needs a fabric-wide allocator or checks; namespaces are independent today | Held only by fork-enforced tenant ranges. mac-vrf names can still clash |
 | **G4** | Native server-side reference grant: which namespaces may use which Platform resources, enforced for every app, the UI and the API | Must sit in the core to be trusted | Enforced only inside the fork; other apps bypass it |
 | **G6** | Tenant view of Platform node data for its own services: interface traffic, bridge-domain statistics and endpoints (Network Client Provider). Also adopt the fork's state fix in every Services state handler, including routed services | Status and alarms were fixable inside Services: the state handlers now read leaf state from the node namespace (`eda_state.list_db(..., ns=...)`). Traffic and endpoints are different: they sit in Platform-namespace node tables, and the Network Client Provider reads only nodes in its own namespace. A tenant needs a view filtered to its own ports and services, which no role can express today | With the fork: correct L2 status and alarms in the tenant namespace. Still empty: traffic and statistics panels; tenant MACs appear in no client table |
+| **G11** | Tenant filters and QoS on its own services on Platform ports, within limits the Platform sets (for example, rate limit allowed, remarking not) | Services already references Filter, IngressPolicy and EgressPolicy by name in the tenant namespace, then creates Filter and QoS deployments for the node. Those deployments are handled by the Filters and QoS apps, which look for the node in the tenant namespace. They would need the same node-namespace change as BridgeDomainDeployment. Filter and policy names also need to be unique on the shared leaf (part of G3) | The fork refuses ingress and egress policies on a cross-namespace BridgeInterface, so it never writes a reference to a filter or policy the leaf does not have |
+
+Routing policies matter only for routed tenant services (Router, IRB), which were not built.
 
 **Smaller: product changes that are contained**
 
@@ -62,7 +65,7 @@ G numbers are platform gaps. G1 to G8 are from the v2.0 requirements document, S
 | **G7** Filter the transaction list by namespace | Content, revert and restore are already scoped. Summaries (description, user, time) are visible to every tenant, and role `urlRules` set to `none` are ignored |
 | **G10** UI navigation and Home per role. Proposed: hide pages the user's roles cannot read, and let the Platform admin set a default navigation panel and Home dashboard per role or namespace. The UI already stores panels and per-user hidden panels; only an admin-managed default is missing | Tenants see Transactions, Client Providers, Allocations and System Administration (all "No permission"), and a generic Home |
 | **G5** Tenant-scoped interface pickers | The tenant's picker is empty; we expose Granted Interfaces instead |
-| **G9** Per-namespace number ranges: overrides in Namespace `bootstrap`, or app intents allowed to manage IndexAllocationPools | Bootstrap copies identical ranges into every namespace, so default pools collide across tenants. Tenants can create their own pools, and the fork refuses numbers outside the Tenant ranges, but the Tenancy app cannot create pools from those ranges because app writes to pools are denied |
+| **G9** Tenant allocation pools: a bootstrap that copies only selected resources, with per-namespace ranges, or app intents allowed to manage pools | Bootstrap copied all 28 Platform pools into each tenant namespace with identical ranges; an L2 VNET uses three. We removed the other 25 and the Platform creates the three tenant pools by hand, because app writes to pools are denied. A role cannot limit pools by name. When tenants were given read-write on pools, the fork still refused numbers outside the Tenant ranges |
 | **G8** Limit which namespaces an app may write to | No control today |
 | **B1 Bug:** eda-api's Keycloak URL ends in a dot that `NO_PROXY` does not match, breaking user management behind a proxy | Has to be reapplied after every install |
 
