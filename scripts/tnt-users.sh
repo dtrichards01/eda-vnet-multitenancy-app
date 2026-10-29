@@ -2,9 +2,10 @@
 # Tenant users for the Service Tenancy demo: one Role, group and user per tenant namespace.
 # Users tenant-a / tenant-b (password "password", lab only) can build VNETs in their own namespace only.
 # The role's tableRules let the namespace dashboard show the tenant's own alarms and node state (none: nodes are Platform-owned).
-# Usage: tnt-users.sh apply|test|dash|delete   (dash: run the dashboard's EQL queries as each tenant)
+# Tenants may create their own IndexAllocationPools; the Services fork refuses numbers outside the Tenant ranges.
+# Usage: tnt-users.sh apply|test|dash|pools|delete   (dash: dashboard EQL as each tenant; pools: tenant-owned pool test)
 set -eu
-STEP=${1:?apply|test|dash|delete}
+STEP=${1:?apply|test|dash|pools|delete}
 SSH=/tmp/k0r4_key_tntusers
 cp /mnt/c/Users/darrenri/.ssh/id_rsa "$SSH"
 chmod 600 "$SSH"
@@ -62,7 +63,7 @@ def role(ns):
         "resourceRules": [
             {"apiGroups": ["services.eda.nokia.com"], "resources": ["virtualnetworks", "bridgedomains", "bridgeinterfaces", "vlans"], "permissions": "readWrite"},
             {"apiGroups": ["services.eda.nokia.com"], "resources": ["*"], "permissions": "read"},
-            {"apiGroups": ["core.eda.nokia.com"], "resources": ["indexallocationpools"], "permissions": "read"},
+            {"apiGroups": ["core.eda.nokia.com"], "resources": ["indexallocationpools"], "permissions": "readWrite"},
             {"apiGroups": [TG], "resources": ["grantedinterfaces"], "permissions": "read"},
         ],
         "tableRules": [{"path": ".namespace.resources.**", "permissions": "read"},
@@ -138,6 +139,49 @@ if STEP == "dash":
             for label, q in QUERIES:
                 st, res = call(tok, "GET", "/core/query/v1/eql?" + urllib.parse.urlencode({"query": q, "namespaces": ns}))
                 print("  %-26s %-15s HTTP %s %s" % (ns, label, st, brief(res, 150)))
+
+if STEP == "pools":
+    POOL_GVK = {"group": "core.eda.nokia.com", "version": "v1", "kind": "IndexAllocationPool"}
+    def run(tok, crs, dry, title):
+        st, res = call(tok, "POST", "/core/transaction/v2", {"crs": crs, "description": "pool test: " + title, "dryRun": dry})
+        tid = res.get("id") if isinstance(res, dict) else None
+        if not tid:
+            return "POST %s %s" % (st, brief(res, 200))
+        for _ in range(60):
+            _, s = call(tok, "GET", "/core/transaction/v2/result/summary/%s" % tid)
+            if isinstance(s, dict) and str(s.get("state", "")).lower() in ("complete", "failed"): break
+            time.sleep(2)
+        out = "txn %s %s" % (tid, "OK" if s.get("success") else "FAILED")
+        if not s.get("success"):
+            _, ex = call(tok, "GET", "/core/transaction/v2/result/execution/%s" % tid)
+            errs = []
+            if isinstance(ex, dict):
+                for i in ex.get("intentsRun") or []:
+                    errs += [er.get("rawError") or er.get("message") or er for er in i.get("errors") or []]
+                errs += ex.get("generalErrors") or []
+            out += " " + brief(errs or s, 260)
+        return out
+    def pool(name, ns, start, size):
+        return {"type": {"create": {"value": {"apiVersion": "core.eda.nokia.com/v1", "kind": "IndexAllocationPool",
+                "metadata": {"name": name, "namespace": ns}, "spec": {"segments": [{"start": start, "size": size}]}}}}}
+    def vnet(ns, evi_pool):
+        cr = {"apiVersion": "services.eda.nokia.com/v2", "kind": "VirtualNetwork", "metadata": {"name": "pool-test", "namespace": ns},
+              "spec": {"bridgeDomains": [{"name": "pool-test-bd", "spec": {"type": "EVPNVXLAN", "eviPool": evi_pool,
+                       "encapOptions": {"vxlan": {"vniPool": "tenancy-vni-pool", "tunnelIndexPool": "tenancy-tunnel-index-pool"}}}}],
+                       "bridgeInterfaces": [{"name": "pool-test-bi", "spec": {"bridgeDomain": "pool-test-bd", "interface": "srl-leaf-1-ethernet-1-21",
+                                             "interfaceNamespace": BASE, "vlanID": "150"}}]}}
+        return [{"type": {"create": {"value": cr}}}]
+    ta, tb = login("tenant-a", "password"), login("tenant-b", "password")
+    print("tenant-a creates pool a-own-evi 10500-10599 (inside its EVI range 10000-10999):",
+          run(ta, [pool("a-own-evi", "tenant-a", 10500, 100)], False, "tenant-a a-own-evi"))
+    print("tenant-a creates pool a-bad-evi 101-110 (Platform EVI numbers):",
+          run(ta, [pool("a-bad-evi", "tenant-a", 101, 10)], False, "tenant-a a-bad-evi"))
+    print("tenant-a dry-run VNET using a-own-evi:", run(ta, vnet("tenant-a", "a-own-evi"), True, "vnet a-own-evi"))
+    print("tenant-a dry-run VNET using a-bad-evi:", run(ta, vnet("tenant-a", "a-bad-evi"), True, "vnet a-bad-evi"))
+    print("tenant-b creates a pool in tenant-a:", run(tb, [pool("b-in-a", "tenant-a", 11500, 10)], True, "tenant-b pool in tenant-a"))
+    print("tenant-a creates a pool in the Platform namespace:", run(ta, [pool("a-in-base", BASE, 10500, 10)], True, "tenant-a pool in Platform"))
+    print("cleanup:", run(ta, [{"type": {"delete": {"gvk": POOL_GVK, "name": n, "namespace": "tenant-a"}}} for n in ("a-own-evi", "a-bad-evi")],
+                          False, "tenant-a delete test pools"))
 
 if STEP == "test":
     def lst(tok, path):

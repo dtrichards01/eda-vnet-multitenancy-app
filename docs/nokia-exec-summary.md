@@ -28,20 +28,22 @@ Both apps are dev builds, installed only from a private catalog and registry.
 2. **Service Tenancy v0.2.2**, a new app (`tenancy.dtrichards01.github.io`):
    - `Tenant`, in the Platform namespace: interface grants (by name or label selector, untagged and VLANs) and EVI, VNI and tunnel index ranges. Overlaps with Platform pools or other tenants are rejected. Its status lists the ports the grants resolve to.
    - `GrantedInterface`, read-only, in the tenant namespace: what the tenant may use, without read access to the Platform namespace.
-3. **Tenant access**: namespaces created with `bootstrap.fromNamespace`. Each tenant user has a role, `vnet-builder`, which allows building VNETs and reading the tenant's own state tables, in its own namespace only.
+3. **Tenant access**: namespaces created with `bootstrap.fromNamespace`. Each tenant user has a role, `vnet-builder`, which allows building VNETs, creating the tenant's own allocation pools and reading its own state tables, in its own namespace only.
 
 ## What we proved
 
 | Area | Result |
 |---|---|
 | Build | Two tenants built VNETs on granted Platform ports, including one shared Dot1q port split by VLAN range (A: 100-199, B: 200-299). Numbers came from the tenant ranges |
-| Guardrails | Refused, with clear messages: ports not granted, VLANs out of range, numbers out of range (including from a bootstrapped default pool), explicit route targets, and a namespace with no Tenant |
+| Guardrails | Refused, with clear messages: ports not granted, VLANs out of range, numbers out of range (from a bootstrapped default pool or a pool the tenant created itself), explicit route targets, and a namespace with no Tenant |
 | Access | Tenant users read and write only their own namespace. The other tenant and the Platform return 403. A tenant can revert its own transactions, but not others' (403); restore is denied |
 | Dataplane | Two tenants used the same subnet on shared leaves. Pings worked within each tenant and failed across tenants (12 of 12 as expected). MACs were learned over EVPN on each tenant's own VNI |
 | Tenant view | vnet-a, with two live clients, shows **Up** and tenant-a has no alarms. Client-1 link down: **`BridgeInterfaceDown-a-client1` and `BridgeDomainDegraded-tenant-a-l2` are raised in tenant-a** and vnet-a goes Degraded. On link up both alarms clear, vnet-a returns to Up, and the clients ping again. tenant-b (no clients, unwired ports) shows Down. The fork's state handlers read leaf state from the Platform namespace. Traffic, statistics and endpoint panels stay empty (G6) |
 | Not done | Routed tenant services (IRB, Router) |
 
 ## Asks for Nokia
+
+G numbers are platform gaps. G1 to G8 are from the v2.0 requirements document, Section 20; G9 and G10 were found in testing. B numbers are product bugs.
 
 **Harder: architectural changes, needed for a supported product**
 
@@ -58,11 +60,11 @@ Both apps are dev builds, installed only from a private catalog and registry.
 | Ask | Evidence |
 |---|---|
 | **G7** Filter the transaction list by namespace | Content, revert and restore are already scoped. Summaries (description, user, time) are visible to every tenant, and role `urlRules` set to `none` are ignored |
-| UI navigation and Home per role. Proposed: hide pages the user's roles cannot read, and let the Platform admin set a default navigation panel and Home dashboard per role or namespace. The UI already stores panels and per-user hidden panels; only an admin-managed default is missing | Tenants see Transactions, Client Providers, Allocations and System Administration (all "No permission"), and a generic Home |
+| **G10** UI navigation and Home per role. Proposed: hide pages the user's roles cannot read, and let the Platform admin set a default navigation panel and Home dashboard per role or namespace. The UI already stores panels and per-user hidden panels; only an admin-managed default is missing | Tenants see Transactions, Client Providers, Allocations and System Administration (all "No permission"), and a generic Home |
 | **G5** Tenant-scoped interface pickers | The tenant's picker is empty; we expose Granted Interfaces instead |
-| Per-namespace number ranges: overrides in Namespace `bootstrap`, or app intents allowed to manage IndexAllocationPools | Bootstrap copies identical ranges into every namespace; app writes to pools are denied, so the Platform creates the tenant pools |
+| **G9** Per-namespace number ranges: overrides in Namespace `bootstrap`, or app intents allowed to manage IndexAllocationPools | Bootstrap copies identical ranges into every namespace, so default pools collide across tenants. Tenants can create their own pools, and the fork refuses numbers outside the Tenant ranges, but the Tenancy app cannot create pools from those ranges because app writes to pools are denied |
 | **G8** Limit which namespaces an app may write to | No control today |
-| **Bug:** eda-api's Keycloak URL ends in a dot that `NO_PROXY` does not match, breaking user management behind a proxy | Has to be reapplied after every install |
+| **B1 Bug:** eda-api's Keycloak URL ends in a dot that `NO_PROXY` does not match, breaking user management behind a proxy | Has to be reapplied after every install |
 
 Not needed for tenants: IP, IP-in-subnet and subnet allocation pools. Services references only index pools, and IRB addresses are explicit.
 
