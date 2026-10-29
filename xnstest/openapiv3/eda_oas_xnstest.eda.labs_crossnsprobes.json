@@ -1,0 +1,99 @@
+{
+  "type": "object",
+  "title": "Cross Namespace Probe",
+  "properties": {
+    "apiVersion": {
+      "type": "string"
+    },
+    "kind": {
+      "type": "string"
+    },
+    "metadata": {
+      "type": "object"
+    },
+    "spec": {
+      "type": "object",
+      "title": "Specification",
+      "required": [
+        "targetNamespace"
+      ],
+      "properties": {
+        "targetNamespace": {
+          "type": "string",
+          "title": "Target Namespace"
+        },
+        "emitResult": {
+          "type": "boolean",
+          "title": "Emit Result In Target"
+        },
+        "read": {
+          "type": "object",
+          "title": "Read",
+          "required": [
+            "group",
+            "version",
+            "kind",
+            "name"
+          ],
+          "properties": {
+            "group": {
+              "type": "string",
+              "title": "Group"
+            },
+            "version": {
+              "type": "string",
+              "title": "Version"
+            },
+            "kind": {
+              "type": "string",
+              "title": "Kind"
+            },
+            "name": {
+              "type": "string",
+              "title": "Name"
+            }
+          }
+        },
+        "bridgeInterface": {
+          "type": "object",
+          "title": "Bridge Interface",
+          "required": [
+            "bridgeDomain",
+            "interface",
+            "vlanID"
+          ],
+          "properties": {
+            "bridgeDomain": {
+              "type": "string",
+              "title": "Bridge Domain"
+            },
+            "interface": {
+              "type": "string",
+              "title": "Interface"
+            },
+            "vlanID": {
+              "type": "string",
+              "title": "VLAN ID"
+            }
+          }
+        }
+      }
+    },
+    "status": {
+      "type": "object",
+      "title": "Status",
+      "readOnly": true,
+      "properties": {
+        "message": {
+          "type": "string",
+          "title": "Message"
+        }
+      }
+    }
+  },
+  "x-eda-nokia-com": {
+    "ui-default-columns": [
+      ".spec.targetNamespace"
+    ]
+  }
+}

@@ -1,0 +1,162 @@
+{
+  "uuid": "c42199e0-7295-46bc-aff3-ef3842e59d58",
+  "name": "BridgeDomain",
+  "version": "1.0.2",
+  "displayName": "Bridge Domains",
+  "showNavigationToolbar": true,
+  "lastChanged": "Wed, 02 Apr 2025 20:55:20 GMT",
+  "screens": [
+    {
+      "name": "Summary",
+      "uuid": "731af377-9838-4324-aa2d-f7de25f311cc",
+      "screenType": "dashboard",
+      "partOfNav": true,
+      "startScreen": true,
+      "type": "screen",
+      "url": "Dashboard-0",
+      "components": [
+        {
+          "uuid": "80798168-51a5-4af7-8d72-f1f03f85c10e",
+          "name": "",
+          "type": "flexRow",
+          "flexDirection": "row",
+          "components": [
+            {
+              "id": "dashletCount",
+              "uuid": "72fa7afc-6596-46d6-a812-6e52943e94fe",
+              "name": "",
+              "type": "dashletCount",
+              "title": "Bridge Domains",
+              "subtitle": "List of Bridge Domains",
+              "width": 800,
+              "height": 200,
+              "navTarget": "/ui/main/queryapi",
+              "componentConfiguration": {
+                "apiConfiguration": {
+                  "api": ".namespace.resources.cr.services_eda_nokia_com.v2.bridgedomain",
+                  "queryType": "eql",
+                  "requestType": "get"
+                },
+                "additionalConfiguration": {
+                  "children": [
+                    {
+                      "label": "Up",
+                      "color": "green",
+                      "criteria": "equal",
+                      "value": "Up",
+                      "field": "status.operationalState",
+                      "type": "string"
+                    },
+                    {
+                      "label": "Down",
+                      "color": "red",
+                      "criteria": "equal",
+                      "value": "Down",
+                      "field": "status.operationalState",
+                      "type": "string"
+                    },
+                    {
+                      "label": "Degraded",
+                      "color": "orange",
+                      "criteria": "equal",
+                      "value": "Degraded",
+                      "field": "status.operationalState",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "showTotal": true,
+              "showPercentage": true,
+              "parentFlexType": "row",
+              "navQuery": ".namespace.resources.cr.services_eda_nokia_com.v2.bridgedomain",
+              "fillWidth": true
+            }
+          ]
+        },
+        {
+          "uuid": "590d5663-bb29-49b6-83ad-84220d02f3de",
+          "name": "",
+          "type": "flexRow",
+          "flexDirection": "row",
+          "components": [
+            {
+              "id": "dashletDataView",
+              "uuid": "dca412bf-5a0c-4780-a4c5-815a127dffda",
+              "name": "",
+              "type": "dashletDataView",
+              "title": "Bridge Domain Deployment Distribution",
+              "subtitle": "Top Bridge Domains ranked by Node deployment count",
+              "width": 800,
+              "height": 400,
+              "navQuery": ".namespace.resources.cr.services_eda_nokia_com.v2.bridgedomain fields [ name as \"Name\", status.numNodes as \"Deployed Node Count\", status.operationalState as \"Operational State\" ] order by [ status.numNodes descending ] ",
+              "navTarget": "/ui/main/queryapi",
+              "componentConfiguration": {
+                "apiConfiguration": {
+                  "api": ".namespace.resources.cr.services_eda_nokia_com.v2.bridgedomain fields [ name as \"Name\", status.numNodes as \"Deployed Node Count\", status.operationalState as \"Operational State\" ] order by [ status.numNodes descending ] ",
+                  "queryType": "eql",
+                  "requestType": "get"
+                }
+              },
+              "parentFlexType": "row",
+              "fillWidth": true
+            },
+            {
+              "id": "dashletDataView",
+              "uuid": "0b140bdb-fd99-413c-baea-2dcdb7f38cc4",
+              "name": "",
+              "type": "dashletDataView",
+              "title": "Bridge Domain Ranked by Number of VLANs",
+              "subtitle": "Ranking of Bridge Domain by number of VLANs attached",
+              "width": 800,
+              "height": 400,
+              "navQuery": ".namespace.apps.bridgedomain.vlan fields [ .namespace.apps.bridgedomain.name as \"Name\", count(.namespace.apps.bridgedomain.vlan.name) as \"VLANs\", sum(numSubInterfaces) as \"Sub Interfaces\", sum(numSubInterfacesOpenDown) as \"Down Sub Interfaces\"] order by [ count(.namespace.apps.bridgedomain.vlan.name) descending ]",
+              "navTarget": "/ui/main/queryapi",
+              "componentConfiguration": {
+                "apiConfiguration": {
+                  "api": ".namespace.apps.bridgedomain.vlan fields [ .namespace.apps.bridgedomain.name as \"Name\", count(.namespace.apps.bridgedomain.vlan.name) as \"VLANs\", sum(numSubInterfaces) as \"Sub Interfaces\", sum(numSubInterfacesOpenDown) as \"Down Sub Interfaces\"] order by [ count(.namespace.apps.bridgedomain.vlan.name) descending ]",
+                  "queryType": "eql",
+                  "requestType": "get"
+                }
+              },
+              "parentFlexType": "row",
+              "fillWidth": true
+            }
+          ]
+        },
+        {
+          "uuid": "9af13660-319f-45a4-9c8e-cd81e010480c",
+          "name": "",
+          "type": "flexRow",
+          "flexDirection": "row",
+          "components": [
+            {
+              "id": "dashletLineChart",
+              "uuid": "96e35e01-a757-428b-8090-40aec27e8fe6",
+              "name": "",
+              "type": "dashletLineChart",
+              "title": "Bridge Table Entries",
+              "width": 1600,
+              "height": 400,
+              "componentConfiguration": {
+                "apiConfiguration": {
+                  "api": ".namespace.node.normal.services_eda_nokia_com.v2.bridgedomain.statistics fields [ .namespace.node.normal.services_eda_nokia_com.v2.bridgedomain.name as \"Bridge Domain Name\", SUM(activeEntries) as \"Active Entries\", totalEntries as \"Total Entries\" ] sample milliseconds 1000",
+                  "queryType": "eql",
+                  "requestType": "get"
+                },
+                "additionalConfiguration": {
+                  "maxDataPoints": "120"
+                }
+              },
+              "navQuery": ".namespace.node.normal.services_eda_nokia_com.v2.bridgedomain.statistics fields [ .namespace.node.normal.services_eda_nokia_com.v2.bridgedomain.name as \"Bridge Domain Name\", SUM(activeEntries) as \"Active Entries\", totalEntries as \"Total Entries\" ]",
+              "navTarget": "/ui/main/queryapi",
+              "subtitle": "Number of entries per Bridge Domain",
+              "parentFlexType": "row",
+              "fillWidth": true
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

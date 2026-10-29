@@ -1,0 +1,144 @@
+{
+  "description": "VirtualNetworkState is the Schema for the virtualnetworkstates API",
+  "type": "object",
+  "properties": {
+    "apiVersion": {
+      "description": "APIVersion defines the versioned schema of this representation of an object.\nServers should convert recognized schemas to the latest internal value, and\nmay reject unrecognized values.\nMore info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources",
+      "type": "string"
+    },
+    "kind": {
+      "description": "Kind is a string value representing the REST resource this object represents.\nServers may infer this from the endpoint the client submits requests to.\nCannot be updated.\nIn CamelCase.\nMore info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds",
+      "type": "string"
+    },
+    "metadata": {
+      "type": "object"
+    },
+    "spec": {
+      "description": "VirtualNetworkStateSpec defines the desired state of VirtualNetworkState",
+      "type": "object",
+      "title": "Specification",
+      "properties": {
+        "bgpPeers": {
+          "description": "List of BGPPeers created by the VNET",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "bridgeDomains": {
+          "description": "List of BridgeDomains created by the VNET",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "bridgeInterfaces": {
+          "description": "List of Bridgeinterfaces created by the VNET",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "irbInterfaces": {
+          "description": "List of IRBInterfaces created by the VNET",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "isisInstances": {
+          "description": "List of ISISInstances created by the VNET",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "name"
+            ],
+            "properties": {
+              "interfaces": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "name": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "ospfInstances": {
+          "description": "List of OSPFInstances created by the VNET",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "name"
+            ],
+            "properties": {
+              "areas": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "id"
+                  ],
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "interfaces": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              },
+              "name": {
+                "type": "string"
+              },
+              "version": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "routedInterfaces": {
+          "description": "List of RoutedInterface created by the VNET",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "routers": {
+          "description": "List of Routers created by the VNET",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "vlans": {
+          "description": "List of VLANs created by the VNET",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "x-eda-nokia-com": {
+        "ui-order-priority": 30
+      }
+    },
+    "status": {
+      "description": "VirtualNetworkStateStatus defines the observed state of VirtualNetworkState",
+      "type": "object",
+      "title": "Status",
+      "readOnly": true,
+      "x-eda-nokia-com": {
+        "ui-order-priority": 20
+      }
+    }
+  }
+}

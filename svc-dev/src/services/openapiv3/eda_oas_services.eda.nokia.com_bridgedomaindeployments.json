@@ -1,0 +1,64 @@
+{
+  "description": "BridgeDomainDeployment is the Schema for the bridgedomaindeployments API",
+  "type": "object",
+  "properties": {
+    "apiVersion": {
+      "description": "APIVersion defines the versioned schema of this representation of an object.\nServers should convert recognized schemas to the latest internal value, and\nmay reject unrecognized values.\nMore info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources",
+      "type": "string"
+    },
+    "kind": {
+      "description": "Kind is a string value representing the REST resource this object represents.\nServers may infer this from the endpoint the client submits requests to.\nCannot be updated.\nIn CamelCase.\nMore info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds",
+      "type": "string"
+    },
+    "metadata": {
+      "type": "object"
+    },
+    "spec": {
+      "description": "BridgeDomainDeploymentSpec defines the desired state of BridgeDomainDeployment",
+      "type": "object",
+      "title": "Specification",
+      "required": [
+        "bridgeDomain",
+        "node",
+        "type"
+      ],
+      "properties": {
+        "bridgeDomain": {
+          "description": "Reference to a BridgeDomain",
+          "type": "string"
+        },
+        "node": {
+          "description": "Reference to a Node on which to push the BridgeDomain",
+          "type": "string"
+        },
+        "type": {
+          "description": "Specifies the Type of BridgeDomain to be deployed",
+          "type": "string",
+          "default": "Default",
+          "enum": [
+            "Simple",
+            "Default",
+            "EVPNMPLS",
+            "EVPNVXLAN"
+          ]
+        },
+        "nodeNamespace": {
+          "type": "string",
+          "description": "Namespace of the node. Defaults to the namespace of this resource."
+        }
+      },
+      "x-eda-nokia-com": {
+        "ui-order-priority": 30
+      }
+    },
+    "status": {
+      "description": "BridgeDomainDeploymentStatus defines the observed state of BridgeDomainDeployment",
+      "type": "object",
+      "title": "Status",
+      "readOnly": true,
+      "x-eda-nokia-com": {
+        "ui-order-priority": 20
+      }
+    }
+  }
+}

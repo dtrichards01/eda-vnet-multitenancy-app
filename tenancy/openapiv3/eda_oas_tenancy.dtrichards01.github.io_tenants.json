@@ -1,0 +1,148 @@
+{
+  "type": "object",
+  "title": "Tenant",
+  "properties": {
+    "apiVersion": {
+      "type": "string"
+    },
+    "kind": {
+      "type": "string"
+    },
+    "metadata": {
+      "type": "object"
+    },
+    "spec": {
+      "type": "object",
+      "title": "Specification",
+      "description": "A tenant namespace onboarded onto this Platform namespace.",
+      "required": [
+        "tenantNamespace",
+        "ranges"
+      ],
+      "properties": {
+        "tenantNamespace": {
+          "type": "string",
+          "title": "Tenant Namespace",
+          "description": "Tenant namespace. Must already exist."
+        },
+        "description": {
+          "type": "string",
+          "title": "Description"
+        },
+        "interfaces": {
+          "type": "array",
+          "title": "Interface Grants",
+          "description": "Platform Interfaces the tenant may attach to.",
+          "items": {
+            "type": "object",
+            "properties": {
+              "interface": {
+                "type": "string",
+                "title": "Interface",
+                "description": "Interface name in this namespace.",
+                "x-eda-nokia-com": {
+                  "ui-auto-completes": [
+                    {
+                      "condition": "true",
+                      "type": "gvr",
+                      "group": "interfaces.eda.nokia.com",
+                      "resource": "interfaces"
+                    }
+                  ]
+                }
+              },
+              "interfaceSelector": {
+                "type": "array",
+                "title": "Interface Selector",
+                "description": "Label selectors (key=value), all must match. Used when interface is not set.",
+                "items": {
+                  "type": "string"
+                },
+                "x-eda-nokia-com": {
+                  "ui-auto-completes": [
+                    {
+                      "condition": "true",
+                      "type": "labelselector",
+                      "group": "interfaces.eda.nokia.com",
+                      "kind": "Interface"
+                    }
+                  ]
+                }
+              },
+              "untagged": {
+                "type": "boolean",
+                "title": "Allow Untagged"
+              },
+              "vlans": {
+                "type": "string",
+                "title": "Allowed VLANs",
+                "description": "For example 100-199,300."
+              }
+            }
+          }
+        },
+        "ranges": {
+          "type": "object",
+          "title": "Number Ranges",
+          "description": "Must not overlap the Platform pools or other tenants.",
+          "required": [
+            "evi",
+            "vni",
+            "tunnelIndex"
+          ],
+          "properties": {
+            "evi": {
+              "type": "object",
+              "title": "EVI",
+              "required": ["start", "size"],
+              "properties": {
+                "start": {"type": "integer", "minimum": 1, "title": "Start"},
+                "size": {"type": "integer", "minimum": 1, "title": "Size"}
+              }
+            },
+            "vni": {
+              "type": "object",
+              "title": "VNI",
+              "required": ["start", "size"],
+              "properties": {
+                "start": {"type": "integer", "minimum": 1, "title": "Start"},
+                "size": {"type": "integer", "minimum": 1, "title": "Size"}
+              }
+            },
+            "tunnelIndex": {
+              "type": "object",
+              "title": "Tunnel Index",
+              "required": ["start", "size"],
+              "properties": {
+                "start": {"type": "integer", "minimum": 1, "title": "Start"},
+                "size": {"type": "integer", "minimum": 1, "title": "Size"}
+              }
+            }
+          }
+        }
+      }
+    },
+    "status": {
+      "type": "object",
+      "title": "Status",
+      "readOnly": true,
+      "properties": {
+        "message": {
+          "type": "string",
+          "title": "Message"
+        }
+      }
+    }
+  },
+  "x-eda-nokia-com": {
+    "ui-default-columns": [
+      ".metadata.name",
+      ".metadata.namespace",
+      ".metadata.labels",
+      ".metadata.annotations",
+      ".spec.tenantNamespace",
+      ".spec.ranges.evi.start",
+      ".spec.ranges.vni.start"
+    ]
+  }
+}

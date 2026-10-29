@@ -1,0 +1,9 @@
+.sign/
+svc-dev/eda-labs-catalog-check/
+__pycache__/
+.pytest_cache/
+*.lic
+*.key
+*.pem
+*.p12
+~$*

@@ -1,0 +1,814 @@
+{
+  "type": "object",
+  "properties": {
+    "apiVersion": {
+      "description": "APIVersion defines the versioned schema of this representation of an object.\nServers should convert recognized schemas to the latest internal value, and\nmay reject unrecognized values.\nMore info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources",
+      "type": "string"
+    },
+    "kind": {
+      "description": "Kind is a string value representing the REST resource this object represents.\nServers may infer this from the endpoint the client submits requests to.\nCannot be updated.\nIn CamelCase.\nMore info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds",
+      "type": "string"
+    },
+    "metadata": {
+      "type": "object"
+    },
+    "spec": {
+      "description": "The BridgeDomain enables the configuration and management of Layer 2 virtual networks. It includes settings for VNI, EVI, route targets for import and export, and tunnel index allocation. Additionally, the specification allows for advanced features such as MAC address table limits, aging, Proxy ARP and detection of MAC and IP duplication.",
+      "type": "object",
+      "title": "Specification",
+      "properties": {
+        "configuredName": {
+          "description": "The name of the BridgeDomain to configure on the device.",
+          "type": "string",
+          "title": "Configured Name",
+          "x-eda-nokia-com": {
+            "ui-visible-if": "false"
+          }
+        },
+        "description": {
+          "description": "The description of the BridgeDomain.",
+          "type": "string",
+          "title": "Description",
+          "x-eda-nokia-com": {
+            "ui-order-priority": 75,
+            "ui-single-line-group": "Description",
+            "ui-column-span": 4
+          }
+        },
+        "encapOptions": {
+          "description": "Encapsulation-specific options (such as MPLS tunneling options).",
+          "type": "object",
+          "title": "Encapsulation Options",
+          "default": {
+            "vxlan": {
+              "tunnelIndexPool": "tunnel-index-pool",
+              "vniPool": "vni-pool"
+            }
+          },
+          "properties": {
+            "mpls": {
+              "description": "MPLS encapsulation options. Only applicable if MPLS encapsulation is used (Type=EVPNMPLS).",
+              "type": "object",
+              "title": "MPLS Options",
+              "properties": {
+                "allowedTunnelTypes": {
+                  "description": "Allowed tunnel types for MPLS transport.",
+                  "type": "array",
+                  "title": "Allowed Tunnel Types",
+                  "items": {
+                    "type": "string",
+                    "enum": [
+                      "LDP",
+                      "RSVP",
+                      "BGP",
+                      "SR-ISIS",
+                      "SR-OSPFv2",
+                      "SR-OSPFv3"
+                    ]
+                  },
+                  "x-eda-nokia-com": {
+                    "ui-order-priority": 5000
+                  }
+                },
+                "controlWord": {
+                  "description": "Enable or disable the use of control word. Applicable only to EVPNMPLS service Type.",
+                  "type": "boolean",
+                  "title": "Enable Control Word",
+                  "x-eda-nokia-com": {
+                    "ui-render": [
+                      {
+                        "condition": "field===true",
+                        "color": "kpi_info",
+                        "icon": "ToggleOn",
+                        "text": "True"
+                      },
+                      {
+                        "condition": "field===false",
+                        "color": "kpi_disabled",
+                        "icon": "ToggleOff",
+                        "text": "False"
+                      }
+                    ],
+                    "ui-order-priority": 6000
+                  }
+                }
+              },
+              "x-eda-nokia-com": {
+                "ui-order-priority": 5000
+              }
+            },
+            "vxlan": {
+              "description": "VXLAN encapsulation options. Only applicable if VXLAN encapsulation is used (Type=EVPNVXLAN).",
+              "type": "object",
+              "title": "VXLAN Options",
+              "properties": {
+                "tunnelIndexPool": {
+                  "description": "Reference to a tunnel index pool to use for allocations.",
+                  "type": "string",
+                  "title": "Tunnel Index Allocation Pool",
+                  "default": "tunnel-index-pool",
+                  "x-eda-nokia-com": {
+                    "ui-category": "EVIVNI",
+                    "ui-auto-completes": [
+                      {
+                        "condition": "true",
+                        "type": "gvr",
+                        "group": "core.eda.nokia.com",
+                        "resource": "indexallocationpools"
+                      }
+                    ],
+                    "ui-order-priority": 400,
+                    "ui-column-span": 2
+                  }
+                },
+                "vni": {
+                  "description": "VNI to use for this BridgeDomain, can be optionally left blank to have it allocated using the VNI Pool.",
+                  "type": "integer",
+                  "format": "int32",
+                  "title": "VNI",
+                  "maximum": 16777215,
+                  "minimum": 1,
+                  "x-eda-nokia-com": {
+                    "ui-category": "EVIVNI",
+                    "ui-order-priority": 100,
+                    "ui-single-line-group": "VNI",
+                    "ui-column-span": 2
+                  }
+                },
+                "vniPool": {
+                  "description": "Reference to a VNI pool to use for allocations if VNI is left blank.",
+                  "type": "string",
+                  "title": "VNI Allocation Pool",
+                  "default": "vni-pool",
+                  "x-eda-nokia-com": {
+                    "ui-category": "EVIVNI",
+                    "ui-auto-completes": [
+                      {
+                        "condition": "true",
+                        "type": "gvr",
+                        "group": "core.eda.nokia.com",
+                        "resource": "indexallocationpools"
+                      }
+                    ],
+                    "ui-order-priority": 100,
+                    "ui-single-line-group": "VNI",
+                    "ui-column-span": 2
+                  }
+                }
+              },
+              "x-eda-nokia-com": {
+                "ui-order-priority": 2000
+              }
+            }
+          },
+          "x-eda-nokia-com": {
+            "ui-order-priority": 60,
+            "ui-column-span": 2
+          }
+        },
+        "evi": {
+          "description": "EVI to use for this BridgeDomain, can be optionally left blank to have it automatically allocated using the EVI Pool.",
+          "type": "integer",
+          "format": "int32",
+          "title": "EVI",
+          "maximum": 65535,
+          "minimum": 1,
+          "x-eda-nokia-com": {
+            "ui-category": "EVIVNI",
+            "ui-order-priority": 200,
+            "ui-single-line-group": "EVI",
+            "ui-column-span": 2
+          }
+        },
+        "eviPool": {
+          "description": "Reference to an EVI pool to use for allocations if EVI is left blank.",
+          "type": "string",
+          "title": "EVI Allocation Pool",
+          "default": "evi-pool",
+          "x-eda-nokia-com": {
+            "ui-category": "EVIVNI",
+            "ui-auto-completes": [
+              {
+                "condition": "true",
+                "type": "gvr",
+                "group": "core.eda.nokia.com",
+                "resource": "indexallocationpools"
+              }
+            ],
+            "ui-order-priority": 200,
+            "ui-single-line-group": "EVI",
+            "ui-column-span": 2
+          }
+        },
+        "exportTarget": {
+          "description": "Export route target in 'target:N:N' format, if not specified, the default value taken as \"target:1:\u003cevi\u003e\".",
+          "type": "string",
+          "title": "Export Target",
+          "pattern": "^target.*$",
+          "x-eda-nokia-com": {
+            "ui-category": "ImportExport",
+            "ui-order-priority": 300,
+            "ui-single-line-group": "ImportExport",
+            "ui-column-span": 2
+          }
+        },
+        "importTarget": {
+          "description": "Import route target in 'target:N:N' format, if not specified, the default value taken as \"target:1:\u003cevi\u003e\".",
+          "type": "string",
+          "title": "Import Target",
+          "pattern": "^target.*$",
+          "x-eda-nokia-com": {
+            "ui-category": "ImportExport",
+            "ui-order-priority": 300,
+            "ui-single-line-group": "ImportExport",
+            "ui-column-span": 2
+          }
+        },
+        "l2proxyARPND": {
+          "description": "Enables / Disabled Proxy ARP / Proxy ND.",
+          "type": "object",
+          "title": "L2 Proxy ARP/ND",
+          "properties": {
+            "dynamicLearning": {
+              "description": "Configures dynamic learning of ARP/ND entries in the proxy table.",
+              "type": "object",
+              "title": "Dynamic Learning",
+              "properties": {
+                "agingTimeSeconds": {
+                  "description": "Aging timer value for the proxy entries in seconds. If not set, this indicates that the entries are never flushed.",
+                  "type": "integer",
+                  "format": "int32",
+                  "title": "Age Time",
+                  "maximum": 86400,
+                  "minimum": 60,
+                  "x-eda-nokia-com": {
+                    "ui-order-priority": 1400,
+                    "ui-single-line-group": "AgeTimeSendRefresh",
+                    "ui-column-span": 2
+                  }
+                },
+                "enabled": {
+                  "description": "Enables or disables Dynamic Learning.",
+                  "type": "boolean",
+                  "title": "Enabled",
+                  "default": false,
+                  "x-eda-nokia-com": {
+                    "ui-render": [
+                      {
+                        "condition": "field===true",
+                        "color": "kpi_info",
+                        "icon": "ToggleOn",
+                        "text": "True"
+                      },
+                      {
+                        "condition": "field===false",
+                        "color": "kpi_disabled",
+                        "icon": "ToggleOff",
+                        "text": "False"
+                      }
+                    ],
+                    "ui-order-priority": 1300,
+                    "ui-column-span": 1
+                  }
+                },
+                "refreshIntervalSeconds": {
+                  "description": "The interval determines the frequency at which the system generates three ARP Requests or Neighbor Solicitations with the intent to refresh the proxy entry. The refresh is sent within the age-time window.",
+                  "type": "integer",
+                  "format": "int32",
+                  "title": "Send Refresh Interval",
+                  "maximum": 86400,
+                  "minimum": 120,
+                  "x-eda-nokia-com": {
+                    "ui-order-priority": 1400,
+                    "ui-single-line-group": "AgeTimeSendRefresh",
+                    "ui-column-span": 2
+                  }
+                }
+              },
+              "x-eda-nokia-com": {
+                "ui-category": "L2ProxyARPND",
+                "ui-visible-if": "spec.l2proxyARPND.proxyARP === true || spec.l2proxyARPND.proxyND === true",
+                "ui-order-priority": 1000
+              }
+            },
+            "ipDuplication": {
+              "description": "Configures IP duplication detection and resolution mechanisms.",
+              "type": "object",
+              "title": "L2 Proxy ARP/ND IP Duplication Detection",
+              "properties": {
+                "enabled": {
+                  "description": "Enables or disables IP Duplication.",
+                  "type": "boolean",
+                  "title": "Enabled",
+                  "default": false,
+                  "x-eda-nokia-com": {
+                    "ui-category": "IPDD",
+                    "ui-render": [
+                      {
+                        "condition": "field===true",
+                        "color": "kpi_info",
+                        "icon": "ToggleOn",
+                        "text": "True"
+                      },
+                      {
+                        "condition": "field===false",
+                        "color": "kpi_disabled",
+                        "icon": "ToggleOff",
+                        "text": "False"
+                      }
+                    ],
+                    "ui-order-priority": 1500,
+                    "ui-column-span": 1
+                  }
+                },
+                "holdDownTimeMinutes": {
+                  "description": "Time to wait in minutes from the moment an IP is declared duplicate to the time the IP is removed from the proxy ARP/ND table.",
+                  "type": "integer",
+                  "format": "int32",
+                  "title": "Hold Down Time",
+                  "default": 9,
+                  "maximum": 60,
+                  "minimum": 2,
+                  "x-eda-nokia-com": {
+                    "ui-category": "IPDD",
+                    "ui-visible-if": "spec.l2proxyARPND.ipDuplication.enabled === true",
+                    "ui-order-priority": 1700,
+                    "ui-column-span": 2
+                  }
+                },
+                "monitoringWindowMinutes": {
+                  "description": "Monitoring window for detecting duplication on a given IP address in the proxy ARP/ND table.",
+                  "type": "integer",
+                  "format": "int32",
+                  "title": "Monitoring Window",
+                  "default": 3,
+                  "maximum": 15,
+                  "minimum": 1,
+                  "x-eda-nokia-com": {
+                    "ui-category": "IPDD",
+                    "ui-visible-if": "spec.l2proxyARPND.ipDuplication.enabled === true",
+                    "ui-order-priority": 1600,
+                    "ui-single-line-group": "MonWinNumMoves",
+                    "ui-column-span": 2
+                  }
+                },
+                "numMoves": {
+                  "description": "Number of moves in the proxy ARP/ND table that an IP is allowed within the monitoring-window.",
+                  "type": "integer",
+                  "format": "int32",
+                  "title": "Number of Moves",
+                  "default": 5,
+                  "maximum": 10,
+                  "minimum": 3,
+                  "x-eda-nokia-com": {
+                    "ui-category": "IPDD",
+                    "ui-visible-if": "spec.l2proxyARPND.ipDuplication.enabled === true",
+                    "ui-order-priority": 1600,
+                    "ui-single-line-group": "MonWinNumMoves",
+                    "ui-column-span": 2
+                  }
+                }
+              },
+              "x-eda-nokia-com": {
+                "ui-category": "L2ProxyARPND",
+                "ui-visible-if": "spec.l2proxyARPND.proxyARP === true || spec.l2proxyARPND.proxyND === true",
+                "ui-order-priority": 1100
+              }
+            },
+            "maxEntries": {
+              "description": "Maximum number of entries allowed in the proxy table of the bridge domain.",
+              "type": "integer",
+              "format": "int32",
+              "title": "L2 Proxy ARP/ND Table Size",
+              "default": 250,
+              "maximum": 8192,
+              "minimum": 1,
+              "x-eda-nokia-com": {
+                "ui-category": "L2ProxyARPND",
+                "ui-visible-if": "spec.l2proxyARPND.proxyARP === true || spec.l2proxyARPND.proxyND === true",
+                "ui-order-priority": 1200,
+                "ui-column-span": 2
+              }
+            },
+            "proxyARP": {
+              "description": "Enables proxy ARP.",
+              "type": "boolean",
+              "title": "Proxy ARP",
+              "default": false,
+              "x-eda-nokia-com": {
+                "ui-category": "L2ProxyARPND",
+                "ui-render": [
+                  {
+                    "condition": "field===true",
+                    "color": "kpi_info",
+                    "icon": "ToggleOn",
+                    "text": "True"
+                  },
+                  {
+                    "condition": "field===false",
+                    "color": "kpi_disabled",
+                    "icon": "ToggleOff",
+                    "text": "False"
+                  }
+                ],
+                "ui-order-priority": 900,
+                "ui-single-line-group": "ProxyARPND",
+                "ui-column-span": 2
+              }
+            },
+            "proxyND": {
+              "description": "Enables proxy ND.",
+              "type": "boolean",
+              "title": "Proxy ND",
+              "default": false,
+              "x-eda-nokia-com": {
+                "ui-category": "L2ProxyARPND",
+                "ui-render": [
+                  {
+                    "condition": "field===true",
+                    "color": "kpi_info",
+                    "icon": "ToggleOn",
+                    "text": "True"
+                  },
+                  {
+                    "condition": "field===false",
+                    "color": "kpi_disabled",
+                    "icon": "ToggleOff",
+                    "text": "False"
+                  }
+                ],
+                "ui-order-priority": 900,
+                "ui-single-line-group": "ProxyARPND",
+                "ui-column-span": 2
+              }
+            }
+          }
+        },
+        "macDuplicationDetection": {
+          "description": "Enable or disable MAC duplication detection and resolution mechanisms.",
+          "type": "object",
+          "title": "MAC Duplication Detection",
+          "properties": {
+            "action": {
+              "description": "Action to take on the subinterface upon detecting at least one mac addresses as duplicate on the subinterface.",
+              "type": "string",
+              "title": "Action",
+              "default": "StopLearning",
+              "enum": [
+                "Blackhole",
+                "OperDown",
+                "StopLearning"
+              ],
+              "x-eda-nokia-com": {
+                "ui-category": "MDD",
+                "ui-visible-if": "self.enabled === true",
+                "ui-order-priority": 800,
+                "ui-single-line-group": "ActionNumMoves",
+                "ui-column-span": 2
+              }
+            },
+            "enabled": {
+              "description": "Enables or disables Mac Duplication Detection.",
+              "type": "boolean",
+              "title": "Enabled",
+              "default": false,
+              "x-eda-nokia-com": {
+                "ui-category": "MDD",
+                "ui-render": [
+                  {
+                    "condition": "field===true",
+                    "color": "kpi_info",
+                    "icon": "ToggleOn",
+                    "text": "True"
+                  },
+                  {
+                    "condition": "field===false",
+                    "color": "kpi_disabled",
+                    "icon": "ToggleOff",
+                    "text": "False"
+                  }
+                ],
+                "ui-order-priority": 600,
+                "ui-column-span": 2
+              }
+            },
+            "holdDownTimeMinutes": {
+              "description": "Time to wait in minutes from the moment a mac is declared duplicate to the mac is flushed from the bridge table.",
+              "type": "integer",
+              "format": "int32",
+              "title": "Hold Down Time",
+              "default": 9,
+              "maximum": 60,
+              "minimum": 2,
+              "x-eda-nokia-com": {
+                "ui-category": "MDD",
+                "ui-visible-if": "self.enabled === true",
+                "ui-order-priority": 700,
+                "ui-single-line-group": "HoldDownTimeMonitoringWindow",
+                "ui-column-span": 2
+              }
+            },
+            "monitoringWindowMinutes": {
+              "description": "Monitoring window in minutes for detecting duplication on a given mac address.",
+              "type": "integer",
+              "format": "int32",
+              "title": "Monitoring Window",
+              "default": 3,
+              "maximum": 15,
+              "minimum": 1,
+              "x-eda-nokia-com": {
+                "ui-category": "MDD",
+                "ui-visible-if": "self.enabled === true",
+                "ui-order-priority": 700,
+                "ui-single-line-group": "HoldDownTimeMonitoringWindow",
+                "ui-column-span": 2
+              }
+            },
+            "numMoves": {
+              "description": "Number of moves a mac is allowed within the monitoring-window, before it is declared duplicate.",
+              "type": "integer",
+              "format": "int64",
+              "title": "Number of Moves",
+              "default": 5,
+              "minimum": 3,
+              "x-eda-nokia-com": {
+                "ui-category": "MDD",
+                "ui-visible-if": "self.enabled === true",
+                "ui-order-priority": 800,
+                "ui-single-line-group": "ActionNumMoves",
+                "ui-column-span": 2
+              }
+            }
+          },
+          "x-eda-nokia-com": {
+            "ui-visible-if": "self.macLearning != false",
+            "ui-order-priority": 1500
+          }
+        },
+        "macLearning": {
+          "description": "Enable MAC learning for this BridgeDomain.",
+          "type": "object",
+          "title": "MAC Learning",
+          "default": {
+            "agingTimeSeconds": 300,
+            "enabled": true
+          },
+          "required": [
+            "enabled"
+          ],
+          "properties": {
+            "agingTimeSeconds": {
+              "description": "Configurable aging time for dynamically learned mac addresses.",
+              "type": "integer",
+              "format": "int32",
+              "title": "MAC Aging",
+              "default": 300,
+              "maximum": 86400,
+              "minimum": 60,
+              "x-eda-nokia-com": {
+                "ui-order-priority": 2000,
+                "ui-single-line-group": "MACLimitAging",
+                "ui-column-span": 2
+              }
+            },
+            "enabled": {
+              "description": "Enables or disables MAC learning for the BridgeDomain.",
+              "type": "boolean",
+              "title": "Enabled",
+              "default": true,
+              "x-eda-nokia-com": {
+                "ui-render": [
+                  {
+                    "condition": "field===true",
+                    "color": "kpi_info",
+                    "icon": "ToggleOn",
+                    "text": "True"
+                  },
+                  {
+                    "condition": "field===false",
+                    "color": "kpi_disabled",
+                    "icon": "ToggleOff",
+                    "text": "False"
+                  }
+                ],
+                "ui-order-priority": 1000,
+                "ui-column-span": 2
+              }
+            }
+          },
+          "x-eda-nokia-com": {
+            "ui-order-priority": 900,
+            "ui-column-span": 2
+          }
+        },
+        "macLimit": {
+          "description": "Sets the maximum number of MAC entries accepted in the bridge table.",
+          "type": "integer",
+          "format": "int64",
+          "title": "MAC Limit",
+          "minimum": 1,
+          "x-eda-nokia-com": {
+            "ui-visible-if": "self.macLearning != false",
+            "ui-order-priority": 1100,
+            "ui-single-line-group": "MACLimitAging",
+            "ui-column-span": 2
+          }
+        },
+        "type": {
+          "description": "Select the type of BridgeDomain.  Simple doesn't include any overlay control plane or dataplane properties (EVPN/VXLAN). EVPNVXLAN includes the properties needed to provision this BridgeDomain over an IP Fabric.",
+          "type": "string",
+          "title": "Type",
+          "default": "EVPNVXLAN",
+          "enum": [
+            "Simple",
+            "EVPNVXLAN",
+            "EVPNMPLS"
+          ],
+          "x-eda-nokia-com": {
+            "ui-order-priority": 50,
+            "ui-column-span": 2
+          }
+        }
+      },
+      "x-eda-nokia-com": {
+        "ui-order-priority": 30
+      }
+    },
+    "status": {
+      "description": "BridgeDomainStatus defines the observed state of BridgeDomain",
+      "type": "object",
+      "title": "Status",
+      "properties": {
+        "evi": {
+          "description": "EVI in use for this bridge domain.",
+          "type": "integer",
+          "format": "int64",
+          "title": "EVI",
+          "x-eda-nokia-com": {
+            "ui-order-priority": 500,
+            "ui-single-line-group": "identifier",
+            "ui-column-span": 2
+          }
+        },
+        "exportTarget": {
+          "description": "Export route target for this bridge domain.",
+          "type": "string",
+          "title": "Export Target",
+          "x-eda-nokia-com": {
+            "ui-order-priority": 700,
+            "ui-single-line-group": "targets",
+            "ui-column-span": 2
+          }
+        },
+        "health": {
+          "description": "Indicates the health score of the VNET.",
+          "type": "integer",
+          "format": "int32",
+          "title": "Health Score",
+          "maximum": 100,
+          "x-eda-nokia-com": {
+            "ui-order-priority": 200,
+            "ui-single-line-group": "Health",
+            "ui-column-span": 2
+          }
+        },
+        "healthScoreReason": {
+          "description": "Indicates the reason for the health score.",
+          "type": "string",
+          "title": "Health Score Reason",
+          "x-eda-nokia-com": {
+            "ui-order-priority": 200
+          }
+        },
+        "importTarget": {
+          "description": "Import route target for this bridge domain.",
+          "type": "string",
+          "title": "Import Target",
+          "x-eda-nokia-com": {
+            "ui-order-priority": 700,
+            "ui-single-line-group": "targets",
+            "ui-column-span": 2
+          }
+        },
+        "lastChangeTime": {
+          "description": "The time when the state of the resource last changed.",
+          "type": "string",
+          "format": "date-time",
+          "title": "Last Change",
+          "x-eda-nokia-com": {
+            "ui-order-priority": 300
+          }
+        },
+        "nodes": {
+          "description": "Nodes which have the BridgeDomain configured (min 1 sub-interface).",
+          "type": "array",
+          "title": "Nodes",
+          "items": {
+            "type": "string"
+          },
+          "x-eda-nokia-com": {
+            "ui-order-priority": 1200,
+            "ui-single-line-group": "Nodes",
+            "ui-column-span": 2
+          }
+        },
+        "numNodes": {
+          "description": "Number of nodes which have the BridgeDomain configured (min 1 sub-interface).",
+          "type": "integer",
+          "format": "int64",
+          "title": "Number of Nodes",
+          "x-eda-nokia-com": {
+            "ui-order-priority": 1100,
+            "ui-single-line-group": "Nodes",
+            "ui-column-span": 2
+          }
+        },
+        "numSubinterfaces": {
+          "description": "Number of sub-interfaces attached to the BridgeDomain.",
+          "type": "integer",
+          "format": "int64",
+          "title": "Number of Sub-Interfaces",
+          "x-eda-nokia-com": {
+            "ui-order-priority": 900,
+            "ui-single-line-group": "Subinterfaces",
+            "ui-column-span": 2
+          }
+        },
+        "numSubinterfacesOperDown": {
+          "description": "Number of oper-down sub-interfaces attached to the BridgeDomain.",
+          "type": "integer",
+          "format": "int64",
+          "title": "Number of Operational Down Sub-Interfaces",
+          "x-eda-nokia-com": {
+            "ui-order-priority": 1000,
+            "ui-single-line-group": "Subinterfaces",
+            "ui-column-span": 2
+          }
+        },
+        "operationalState": {
+          "description": "Operational state of the VNET.",
+          "type": "string",
+          "title": "Operational State",
+          "enum": [
+            "Up",
+            "Down",
+            "Degraded",
+            "Unknown"
+          ],
+          "x-eda-nokia-com": {
+            "ui-render": [
+              {
+                "condition": "field===\"Up\"",
+                "color": "kpi_success",
+                "icon": "ArrowUpCircle"
+              },
+              {
+                "condition": "field===\"Degraded\"",
+                "color": "kpi_major",
+                "icon": "AlarmCircle"
+              },
+              {
+                "condition": "field===\"Down\"",
+                "color": "kpi_critical",
+                "icon": "ArrowDownCircle"
+              },
+              {
+                "condition": "field===\"Unknown\"",
+                "color": "kpi_warning",
+                "icon": "RemoveCircle"
+              }
+            ],
+            "ui-order-priority": 100,
+            "ui-single-line-group": "Health",
+            "ui-column-span": 2
+          }
+        },
+        "tunnelIndex": {
+          "description": "Vxlan tunnel index in use.",
+          "type": "integer",
+          "format": "int64",
+          "title": "Tunnel Index",
+          "x-eda-nokia-com": {
+            "ui-order-priority": 800,
+            "ui-column-span": 2
+          }
+        },
+        "vni": {
+          "description": "VNI in use for this bridge domain.",
+          "type": "integer",
+          "format": "int64",
+          "title": "VNI",
+          "x-eda-nokia-com": {
+            "ui-order-priority": 400,
+            "ui-single-line-group": "identifier",
+            "ui-column-span": 2
+          }
+        }
+      },
+      "readOnly": true,
+      "x-eda-nokia-com": {
+        "ui-order-priority": 20
+      }
+    }
+  }
+}

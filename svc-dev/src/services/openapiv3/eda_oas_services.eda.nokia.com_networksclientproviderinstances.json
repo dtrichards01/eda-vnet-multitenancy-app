@@ -1,0 +1,94 @@
+{
+  "description": "NetworksClientProviderInstance is the Schema for the networksclientproviderinstances API.\nInstances are namespace-agnostic: they can be created in any namespace and target\nan EDA namespace via spec.namespace.",
+  "type": "object",
+  "properties": {
+    "apiVersion": {
+      "description": "APIVersion defines the versioned schema of this representation of an object.\nServers should convert recognized schemas to the latest internal value, and\nmay reject unrecognized values.\nMore info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources",
+      "type": "string"
+    },
+    "kind": {
+      "description": "Kind is a string value representing the REST resource this object represents.\nServers may infer this from the endpoint the client submits requests to.\nCannot be updated.\nIn CamelCase.\nMore info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds",
+      "type": "string"
+    },
+    "metadata": {
+      "type": "object"
+    },
+    "spec": {
+      "description": "Definition of one instance of the Network Client Provider.\nOne Instance is always tied to a single Namespace to monitor.",
+      "type": "object",
+      "title": "Specification",
+      "required": [
+        "namespace"
+      ],
+      "properties": {
+        "confidenceLevelOffset": {
+          "description": "Adjust the confidence level reported by this provider\nfor uncertain data, such as cross-referenced IP address information.\nThe base cross-table borrow confidence is 80%; this offset is added to it,\nallowing operators to tune the reported confidence for their environment.\nThe resulting confidence is clamped to the range [0, 100].",
+          "type": "integer",
+          "title": "Confidence Level Offset",
+          "default": 0,
+          "maximum": 80,
+          "minimum": -80,
+          "x-eda-nokia-com": {
+            "ui-order-priority": 200,
+            "ui-advanced": true,
+            "ui-summary": "Adjust the confidence level reported by this provider for derived data.",
+            "ui-description": "The base cross-source borrow confidence is 80%, this offset is added to it.\n When the environment requires it, this can be used to tune the confidence levels.\nThe resulting confidence is clamped to the range [0, 100]."
+          }
+        },
+        "namespace": {
+          "description": "The Namespace this Instance will monitor and collect Client information for.",
+          "type": "string",
+          "title": "Namespace",
+          "x-eda-nokia-com": {
+            "ui-auto-completes": [
+              {
+                "condition": "true",
+                "type": "gvr",
+                "group": "core.eda.nokia.com",
+                "resource": "namespaces"
+              }
+            ],
+            "ui-order-priority": 100
+          }
+        }
+      },
+      "x-eda-nokia-com": {
+        "ui-order-priority": 30
+      }
+    },
+    "status": {
+      "description": "Status of this Networks Client Provider instance.",
+      "type": "object",
+      "title": "Status",
+      "properties": {
+        "errorMessage": {
+          "description": "ErrorMessage contains a human-readable description of the last error when\nOperationalStatus is Error. Empty when the provider is Pending or Operational.",
+          "type": "string",
+          "title": "Error Message",
+          "x-eda-nokia-com": {
+            "ui-visible-if": "status.operationalStatus === \"Error\"",
+            "ui-order-priority": 400
+          }
+        },
+        "operationalStatus": {
+          "description": "Reports whether the provider is running and discovering clients.",
+          "type": "string",
+          "title": "Operational Status",
+          "enum": [
+            "Pending",
+            "Operational",
+            "Error"
+          ],
+          "x-eda-nokia-com": {
+            "ui-order-priority": 300,
+            "ui-description": "The following enum values are available\n - `Pending`: the provider has been created but has not yet completed its startup scan\n - `Operational`: the provider has completed startup and is actively discovering clients\n - `Error`: the provider encountered a fatal error; see Error Message for details"
+          }
+        }
+      },
+      "readOnly": true,
+      "x-eda-nokia-com": {
+        "ui-order-priority": 20
+      }
+    }
+  }
+}

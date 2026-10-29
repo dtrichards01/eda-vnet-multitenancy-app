@@ -1,0 +1,5 @@
+builderVersion: v26.8.1
+domain: eda.nokia.com
+name: eda-apps
+registry: ghcr.io
+vendor: nokia

@@ -1,0 +1,12 @@
+apiVersion: core.eda.nokia.com/v1
+kind: WorkflowDefinition
+metadata:
+  name: services-edgeping-gvk
+spec:
+  image: image/edgeping
+  imagePullSecrets:
+  - core
+  flowDefinitionResource:
+    group: services.eda.nokia.com
+    version: v2
+    kind: EdgePing

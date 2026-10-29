@@ -1,0 +1,32 @@
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  labels:
+    eda.nokia.com/app: networksclientprovider
+    eda.nokia.com/app-group: app-services
+  name: networksclientprovider-cluster-role
+rules:
+- apiGroups:
+  - services.eda.nokia.com
+  resources:
+  - networksclientproviderinstances
+  verbs:
+  - get
+  - list
+  - watch
+  - update
+  - patch
+- apiGroups:
+  - services.eda.nokia.com
+  resources:
+  - networksclientproviderinstances/status
+  verbs:
+  - get
+  - update
+  - patch
+- apiGroups:
+  - services.eda.nokia.com
+  resources:
+  - networksclientproviderinstances/finalizers
+  verbs:
+  - update

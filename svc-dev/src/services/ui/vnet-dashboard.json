@@ -1,0 +1,291 @@
+{
+  "uuid": "d41d9ac0-8cd1-467d-b1a4-dd93070b078e",
+  "name": "VirtualNetworks",
+  "version": "1.0.1",
+  "displayName": "Virtual Networks",
+  "showNavigationToolbar": true,
+  "lastChanged": "2024-10-28T14:17:21Z",
+  "screens": [
+    {
+      "name": "Summary",
+      "uuid": "b8f272ec-9c60-40ad-95a7-822a68534d07",
+      "screenType": "dashboard",
+      "partOfNav": true,
+      "startScreen": true,
+      "type": "screen",
+      "url": "Dashboard-0",
+      "components": [
+        {
+          "uuid": "14e5874d-dba7-4a6a-a5fa-a681bb557703",
+          "name": "",
+          "type": "flexRow",
+          "flexDirection": "row",
+          "renderDragging": true,
+          "toBeRemoved": false,
+          "components": [
+            {
+              "id": "dashletCount",
+              "uuid": "88eac6c5-e9f3-4174-8114-f6e3f8be2144",
+              "name": "",
+              "type": "dashletCount",
+              "title": "Virtual Networks",
+              "subtitle": "List of Virtual Networks",
+              "width": 800,
+              "height": 200,
+              "renderDragging": true,
+              "toBeRemoved": false,
+              "selected": false,
+              "buildMode": true,
+              "componentConfiguration": {
+                "apiConfiguration": {
+                  "api": ".namespace.resources.cr.services_eda_nokia_com.v2.virtualnetwork",
+                  "queryType": "eql",
+                  "requestType": "get"
+                },
+                "additionalConfiguration": {
+                  "children": [
+                    {
+                      "label": "Up",
+                      "color": "green",
+                      "criteria": "equal",
+                      "value": "Up",
+                      "field": "status.operationalState",
+                      "type": "string"
+                    },
+                    {
+                      "label": "Down",
+                      "color": "red",
+                      "criteria": "equal",
+                      "value": "Down",
+                      "field": "status.operationalState",
+                      "type": "string"
+                    },
+                    {
+                      "label": "Degraded",
+                      "color": "orange",
+                      "criteria": "equal",
+                      "value": "Degraded",
+                      "field": "status.operationalState",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "showTotal": true,
+              "showPercentage": true,
+              "navQuery": ".namespace.resources.cr.services_eda_nokia_com.v2.virtualnetwork",
+              "navTarget": "/ui/main/queryapi",
+              "parentFlexType": "row",
+              "fillWidth": true
+            }
+          ],
+          "selected": false
+        },
+        {
+          "uuid": "07cb086d-c58d-497f-93c8-b34706bfc712",
+          "name": "",
+          "type": "flexRow",
+          "flexDirection": "row",
+          "renderDragging": true,
+          "toBeRemoved": false,
+          "components": [
+            {
+              "id": "dashletDataView",
+              "uuid": "0a00f4fe-db6c-47c3-94a4-f9e9a9ab4e21",
+              "name": "",
+              "type": "dashletDataView",
+              "width": 800,
+              "height": 400,
+              "renderDragging": true,
+              "toBeRemoved": false,
+              "selected": false,
+              "buildMode": true,
+              "componentConfiguration": {
+                "apiConfiguration": {
+                  "api": ".namespace.resources.cr.services_eda_nokia_com.v2.virtualnetwork fields [ name as \"Name\", status.numNodes as \"Deployed Node Count\", status.operationalState as \"Operational State\" ] order by [ status.numNodes descending ]",
+                  "queryType": "eql",
+                  "requestType": "get"
+                }
+              },
+              "navQuery": ".namespace.resources.cr.services_eda_nokia_com.v2.virtualnetwork fields [ name as \"Name\", status.numNodes as \"Deployed Node Count\", status.operationalState as \"Operational State\" ] order by [ status.numNodes descending ]",
+              "title": "Virtual Network Deployment Distribution",
+              "subtitle": "Top Virtual Networks ranked by Node deployment count",
+              "navTarget": "/ui/main/queryapi",
+              "parentFlexType": "row",
+              "fillWidth": true
+            }
+          ],
+          "selected": false
+        },
+        {
+          "uuid": "992b0039-94bf-452e-a7e3-26e1374dfd64",
+          "name": "",
+          "type": "flexRow",
+          "flexDirection": "row",
+          "renderDragging": true,
+          "toBeRemoved": false,
+          "components": [
+            {
+              "id": "dashletCount",
+              "uuid": "e6af8da8-55a2-4129-8305-0ab155abed20",
+              "name": "",
+              "type": "dashletCount",
+              "title": "IRB Interfaces",
+              "subtitle": "Count of IRB Interfaces",
+              "width": 400,
+              "height": 300,
+              "renderDragging": true,
+              "toBeRemoved": false,
+              "selected": false,
+              "buildMode": true,
+              "componentConfiguration": {
+                "apiConfiguration": {
+                  "api": ".namespace.resources.cr.services_eda_nokia_com.v2.virtualnetwork fields [ sum(status.numIRBInterfaces), sum(status.numIRBInterfacesOperDown)]",
+                  "queryType": "eql",
+                  "requestType": "get"
+                },
+                "additionalConfiguration": {
+                  "children": [
+                    {
+                      "label": "Total",
+                      "color": "grey",
+                      "criteria": "",
+                      "value": "",
+                      "field": "SUM(status.numIRBInterfaces)",
+                      "type": "string"
+                    },
+                    {
+                      "label": "Down",
+                      "color": "red",
+                      "criteria": "",
+                      "value": "",
+                      "field": "SUM(status.numIRBInterfacesOperDown)",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "showTotal": false,
+              "showPercentage": false,
+              "navQuery": ".namespace.resources.cr.services_eda_nokia_com.v2.virtualnetwork fields [ sum(status.numIRBInterfaces), sum(status.numIRBInterfacesOperDown)]",
+              "navTarget": "/ui/app/main/services.eda.nokia.com/v2/irbinterfaces",
+              "parentFlexType": "row",
+              "fillWidth": true,
+              "verticalList": true
+            },
+            {
+              "id": "dashletCount",
+              "uuid": "a72d80b3-c00f-4406-b527-9d7ffaca0f1a",
+              "name": "",
+              "type": "dashletCount",
+              "title": "Routed Interfaces",
+              "subtitle": "Count of Routed Interfaces",
+              "width": 400,
+              "height": 300,
+              "renderDragging": true,
+              "toBeRemoved": false,
+              "selected": false,
+              "buildMode": true,
+              "componentConfiguration": {
+                "apiConfiguration": {
+                  "api": ".namespace.resources.cr.services_eda_nokia_com.v2.virtualnetwork fields [ sum(status.numRoutedInterfaces), sum(status.numRoutedInterfacesOperDown) ]",
+                  "queryType": "eql",
+                  "requestType": "get"
+                },
+                "additionalConfiguration": {
+                  "children": [
+                    {
+                      "label": "Total",
+                      "color": "grey",
+                      "criteria": "",
+                      "value": "",
+                      "field": "SUM(status.numRoutedInterfaces)",
+                      "type": "string"
+                    },
+                    {
+                      "label": "Down",
+                      "color": "red",
+                      "criteria": "",
+                      "value": "",
+                      "field": "SUM(status.numRoutedInterfacesOperDown)",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "navQuery": ".namespace.resources.cr.services_eda_nokia_com.v2.virtualnetwork fields [ sum(status.numRoutedInterfaces) as \"Routed Interfaces\", sum(status.numRoutedInterfacesOperDown) as \"Down Routed Interfaces\" ]",
+              "navTarget": "/ui/app/main/services.eda.nokia.com/v2/routedinterfaces",
+              "parentFlexType": "row",
+              "fillWidth": true,
+              "showTotal": false,
+              "totalLast": true,
+              "verticalList": true
+            }
+          ],
+          "selected": false
+        },
+        {
+          "uuid": "3a76165e-140c-4830-8d3a-2d0f97518c76",
+          "name": "",
+          "type": "flexRow",
+          "flexDirection": "row",
+          "renderDragging": true,
+          "toBeRemoved": false,
+          "components": [
+            {
+              "id": "dashletDataView",
+              "uuid": "dc4b1012-0261-4335-9a47-93c4e6cba4d7",
+              "name": "",
+              "type": "dashletDataView",
+              "width": 800,
+              "height": 400,
+              "renderDragging": true,
+              "toBeRemoved": false,
+              "selected": true,
+              "buildMode": true,
+              "componentConfiguration": {
+                "apiConfiguration": {
+                  "api": ".namespace.resources.cr.services_eda_nokia_com.v2.virtualnetwork fields [name as \"Name\", status.numIRBInterfacesOperDown as \"Total Down IRB Interfaces\" ] where ( status.numIRBInterfacesOperDown > 0 )  order by [ status.numIRBInterfacesOperDown descending  ]",
+                  "queryType": "eql",
+                  "requestType": "get"
+                }
+              },
+              "navQuery": ".namespace.resources.cr.services_eda_nokia_com.v2.virtualnetwork fields [ name as \"Name\", status.numIRBInterfacesOperDown as \"Total Down IRB Interfaces\" ] where ( status.numIRBInterfacesOperDown > 0 ) order by [ status.numIRBInterfacesOperDown descending ]",
+              "title": "Virtual Networks by Down IRB Interfaces",
+              "subtitle": "Ranking of Virtual Network based on number of IRB Interfaces in the down state",
+              "navTarget": "/ui/main/queryapi",
+              "parentFlexType": "row",
+              "fillWidth": true
+            },
+            {
+              "id": "dashletDataView",
+              "uuid": "3a32e6bd-24f0-4d1b-9215-40e65172b8be",
+              "name": "",
+              "type": "dashletDataView",
+              "width": 800,
+              "height": 400,
+              "renderDragging": true,
+              "toBeRemoved": false,
+              "selected": false,
+              "buildMode": true,
+              "componentConfiguration": {
+                "apiConfiguration": {
+                  "api": ".namespace.resources.cr.services_eda_nokia_com.v2.virtualnetwork fields [name as \"Name\", status.numRoutedInterfacesOperDown as \"Total Down Routed Interfaces\" ] where ( status.numRoutedInterfacesOperDown > 0 )  order by [ status.numRoutedInterfacesOperDown descending  ]",
+                  "queryType": "eql",
+                  "requestType": "get"
+                }
+              },
+              "navQuery": ".namespace.resources.cr.services_eda_nokia_com.v2.virtualnetwork fields [name as \"Name\", status.numRoutedInterfacesOperDown as \"Total Down Routed Interfaces\" ] where ( status.numRoutedInterfacesOperDown > 0 ) order by [ numRoutedInterfacesOperDown descending ]",
+              "title": "Virtual Networks by down Routed Interfaces",
+              "subtitle": "Ranking of Virtual Network based on number of Routed Interfaces in the down state",
+              "navTarget": "/ui/main/queryapi",
+              "parentFlexType": "row",
+              "fillWidth": true
+            }
+          ],
+          "selected": false
+        }
+      ]
+    }
+  ]
+}

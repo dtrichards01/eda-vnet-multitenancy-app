@@ -1,0 +1,136 @@
+{
+  "description": "EdgePing is the Schema for the edgepings API",
+  "type": "object",
+  "properties": {
+    "apiVersion": {
+      "description": "APIVersion defines the versioned schema of this representation of an object.\nServers should convert recognized schemas to the latest internal value, and\nmay reject unrecognized values.\nMore info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources",
+      "type": "string"
+    },
+    "kind": {
+      "description": "Kind is a string value representing the REST resource this object represents.\nServers may infer this from the endpoint the client submits requests to.\nCannot be updated.\nIn CamelCase.\nMore info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds",
+      "type": "string"
+    },
+    "metadata": {
+      "type": "object"
+    },
+    "spec": {
+      "description": "EdgePingSpec defines the desired state of EdgePing",
+      "type": "object",
+      "title": "Specification",
+      "required": [
+        "pingType"
+      ],
+      "properties": {
+        "count": {
+          "description": "Number of ping packets to send.",
+          "type": "integer",
+          "format": "int32",
+          "title": "Count",
+          "default": 1,
+          "maximum": 10,
+          "minimum": 1,
+          "x-eda-nokia-com": {
+            "ui-order-priority": 200,
+            "ui-column-span": 4
+          }
+        },
+        "destination": {
+          "description": "Destination address to ping.",
+          "type": "string",
+          "title": "Destination",
+          "x-eda-nokia-com": {
+            "ui-visible-if": "spec.pingType===\"Edge\"",
+            "ui-order-priority": 500,
+            "ui-column-span": 4
+          }
+        },
+        "interfaceResource": {
+          "description": "Interface that sends the ping packet(s).",
+          "type": "string",
+          "title": "Source Interface",
+          "x-eda-nokia-com": {
+            "ui-visible-if": "spec.pingType===\"Edge\"",
+            "ui-auto-completes": [
+              {
+                "condition": "true",
+                "type": "gvr",
+                "group": "interfaces.eda.nokia.com",
+                "resource": "interfaces"
+              }
+            ],
+            "ui-order-priority": 400,
+            "ui-single-line-group": "source",
+            "ui-column-span": 2
+          }
+        },
+        "pingType": {
+          "description": "The type of ping to perform.",
+          "type": "string",
+          "title": "Ping type",
+          "enum": [
+            "Gateway",
+            "EdgeMesh",
+            "Edge"
+          ],
+          "x-eda-nokia-com": {
+            "ui-order-priority": 100,
+            "ui-column-span": 4,
+            "ui-summary": "The type of ping to perform.",
+            "ui-description": "The following ping types are supported:\n - Gateway: Ping the gateways in the virtual network from each host\n - EdgeMesh: Perform a ping for every combination of hosts in the virtual network\n - Edge: Ping a specific IP address from a certain EdgeInterface"
+          }
+        },
+        "virtualNetwork": {
+          "description": "Virtual network resource to perform the ping in.",
+          "type": "string",
+          "title": "VirtualNetwork",
+          "x-eda-nokia-com": {
+            "ui-visible-if": "spec.pingType===\"EdgeMesh\" || spec.pingType===\"Gateway\"",
+            "ui-auto-completes": [
+              {
+                "condition": "true",
+                "type": "gvr",
+                "group": "services.eda.nokia.com",
+                "resource": "virtualnetworks"
+              }
+            ],
+            "ui-order-priority": 300,
+            "ui-column-span": 4
+          }
+        },
+        "vlanID": {
+          "description": "Source VLAN ID of the ping packet(s).",
+          "type": "integer",
+          "format": "int32",
+          "title": "Source VLAN ID",
+          "maximum": 4094,
+          "minimum": 0,
+          "x-eda-nokia-com": {
+            "ui-visible-if": "spec.pingType===\"Edge\"",
+            "ui-order-priority": 405,
+            "ui-single-line-group": "source",
+            "ui-column-span": 2
+          }
+        }
+      },
+      "x-eda-nokia-com": {
+        "ui-order-priority": 30
+      }
+    },
+    "status": {
+      "description": "EdgePingStatus defines the observed state of EdgePing",
+      "type": "object",
+      "title": "Status",
+      "properties": {
+        "result": {
+          "description": "Aggregate result of the Flow",
+          "type": "string",
+          "title": "Result"
+        }
+      },
+      "readOnly": true,
+      "x-eda-nokia-com": {
+        "ui-order-priority": 20
+      }
+    }
+  }
+}

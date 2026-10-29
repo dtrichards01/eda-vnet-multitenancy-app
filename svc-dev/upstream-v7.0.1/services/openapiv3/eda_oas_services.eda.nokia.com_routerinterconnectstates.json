@@ -1,0 +1,109 @@
+{
+  "description": "RouterInterconnectState is the Schema for the routerinterconnectstates API",
+  "type": "object",
+  "properties": {
+    "apiVersion": {
+      "description": "APIVersion defines the versioned schema of this representation of an object.\nServers should convert recognized schemas to the latest internal value, and\nmay reject unrecognized values.\nMore info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources",
+      "type": "string"
+    },
+    "kind": {
+      "description": "Kind is a string value representing the REST resource this object represents.\nServers may infer this from the endpoint the client submits requests to.\nCannot be updated.\nIn CamelCase.\nMore info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds",
+      "type": "string"
+    },
+    "metadata": {
+      "type": "object"
+    },
+    "spec": {
+      "description": "RouterInterconnectStateSpec defines the desired state of RouterInterconnectState",
+      "type": "object",
+      "title": "Specification",
+      "required": [
+        "routerRef"
+      ],
+      "properties": {
+        "nodes": {
+          "description": "Nodes is the list of nodes in the interconnect state.",
+          "type": "array",
+          "items": {
+            "description": "BridgeDomainInterconnectStateNode represents a node in the interconnect state.",
+            "type": "object",
+            "required": [
+              "name",
+              "operatingSystem"
+            ],
+            "properties": {
+              "name": {
+                "description": "Name is the name of the node.",
+                "type": "string"
+              },
+              "operatingSystem": {
+                "description": "OperatingSystem is the operating system of the node.",
+                "type": "string"
+              }
+            }
+          }
+        },
+        "routerRef": {
+          "description": "Reference to the Router instance to interconnect.",
+          "type": "object",
+          "required": [
+            "name"
+          ],
+          "properties": {
+            "name": {
+              "description": "Name of the Router instance.",
+              "type": "string",
+              "title": "Router Name",
+              "x-eda-nokia-com": {
+                "ui-auto-completes": [
+                  {
+                    "condition": "!isSet(\"self.namespace\")",
+                    "type": "gvk",
+                    "group": "services.eda.nokia.com",
+                    "kind": "Router"
+                  },
+                  {
+                    "condition": "isSet(\"self.namespace\")",
+                    "type": "gvk",
+                    "group": "services.eda.nokia.com",
+                    "kind": "Router",
+                    "namespace-expression": "self.namespace"
+                  }
+                ],
+                "ui-order-priority": 1000,
+                "ui-column-span": 2
+              }
+            },
+            "namespace": {
+              "description": "Namespace of the Router instance, if different from the referencing RouterInterconnect namespace.",
+              "type": "string",
+              "title": "Router Namespace",
+              "x-eda-nokia-com": {
+                "ui-auto-completes": [
+                  {
+                    "condition": "true",
+                    "type": "namespace"
+                  }
+                ],
+                "ui-order-priority": 1100,
+                "ui-column-span": 2
+              }
+            }
+          }
+        }
+      },
+      "x-eda-nokia-com": {
+        "ui-order-priority": 30
+      }
+    },
+    "status": {
+      "description": "RouterInterconnectStateStatus defines the observed state of RouterInterconnectState",
+      "type": "object",
+      "title": "Status",
+      "readOnly": true,
+      "x-eda-nokia-com": {
+        "ui-order-priority": 20
+      }
+    }
+  }
+}

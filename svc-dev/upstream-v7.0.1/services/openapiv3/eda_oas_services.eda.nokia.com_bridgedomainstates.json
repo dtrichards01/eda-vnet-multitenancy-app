@@ -1,0 +1,72 @@
+{
+  "description": "BridgeDomainState is the Schema for the bridgedomainstates API",
+  "type": "object",
+  "properties": {
+    "apiVersion": {
+      "description": "APIVersion defines the versioned schema of this representation of an object.\nServers should convert recognized schemas to the latest internal value, and\nmay reject unrecognized values.\nMore info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources",
+      "type": "string"
+    },
+    "kind": {
+      "description": "Kind is a string value representing the REST resource this object represents.\nServers may infer this from the endpoint the client submits requests to.\nCannot be updated.\nIn CamelCase.\nMore info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds",
+      "type": "string"
+    },
+    "metadata": {
+      "type": "object"
+    },
+    "spec": {
+      "description": "BridgeDomainStateSpec defines the desired state of BridgeDomainState",
+      "type": "object",
+      "title": "Specification",
+      "properties": {
+        "configuredName": {
+          "description": "The name of the BridgeDomain to configure on the device.",
+          "type": "string",
+          "x-eda-nokia-com": {
+            "ui-visible-if": "false"
+          }
+        },
+        "evi": {
+          "description": "EVI in use for this BridgeDomain",
+          "type": "integer",
+          "format": "int32",
+          "maximum": 65535,
+          "minimum": 1
+        },
+        "exportTarget": {
+          "description": "Export route target for this BridgeDomain, in the format 'target:N:N'",
+          "type": "string",
+          "pattern": "^target.*$"
+        },
+        "importTarget": {
+          "description": "Import route target for this BridgeDomain, in the format 'target:N:N'",
+          "type": "string",
+          "pattern": "^target.*$"
+        },
+        "tunnelIndex": {
+          "description": "Vxlan tunnel index in use",
+          "type": "integer",
+          "format": "int64"
+        },
+        "vni": {
+          "description": "VNI in use for this BridgeDomain",
+          "type": "integer",
+          "format": "int32",
+          "maximum": 16777215,
+          "minimum": 1
+        }
+      },
+      "x-eda-nokia-com": {
+        "ui-order-priority": 30
+      }
+    },
+    "status": {
+      "description": "BridgeDomainStateStatus defines the observed state of BridgeDomainState",
+      "type": "object",
+      "title": "Status",
+      "readOnly": true,
+      "x-eda-nokia-com": {
+        "ui-order-priority": 20
+      }
+    }
+  }
+}

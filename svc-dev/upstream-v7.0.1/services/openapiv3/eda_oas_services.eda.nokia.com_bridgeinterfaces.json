@@ -1,0 +1,678 @@
+{
+  "description": "BridgeInterface is the Schema for the bridgeinterfaces API",
+  "type": "object",
+  "properties": {
+    "apiVersion": {
+      "description": "APIVersion defines the versioned schema of this representation of an object.\nServers should convert recognized schemas to the latest internal value, and\nmay reject unrecognized values.\nMore info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources",
+      "type": "string"
+    },
+    "kind": {
+      "description": "Kind is a string value representing the REST resource this object represents.\nServers may infer this from the endpoint the client submits requests to.\nCannot be updated.\nIn CamelCase.\nMore info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds",
+      "type": "string"
+    },
+    "metadata": {
+      "type": "object"
+    },
+    "spec": {
+      "description": "The BridgeInterface enables the attachment of network interfaces to a Bridge Domain. It includes settings for VLAN ID allocation, interface attachment, and actions on ingress and egress traffic. The specification supports integration with other network resources, such as Bridge Domains and Interfaces, and provides advanced features like MAC Duplication Detection with configurable actions.",
+      "type": "object",
+      "title": "Specification",
+      "required": [
+        "bridgeDomain",
+        "interface",
+        "vlanID"
+      ],
+      "properties": {
+        "bridgeDomain": {
+          "description": "Reference to a BridgeDomain in which to attach the BridgeInterface.",
+          "type": "string",
+          "title": "Bridge Domain",
+          "x-eda-nokia-com": {
+            "ui-category": "BridgeInterface",
+            "ui-auto-completes": [
+              {
+                "condition": "true",
+                "type": "gvr",
+                "group": "services.eda.nokia.com",
+                "resource": "bridgedomains"
+              }
+            ],
+            "ui-order-priority": 100,
+            "ui-column-span": 2
+          }
+        },
+        "description": {
+          "description": "The description of the BridgeInterface.",
+          "type": "string",
+          "title": "Description",
+          "x-eda-nokia-com": {
+            "ui-order-priority": 75,
+            "ui-single-line-group": "Description",
+            "ui-column-span": 4
+          }
+        },
+        "egress": {
+          "description": "Manages actions on traffic at Egress.",
+          "type": "object",
+          "title": "Egress Actions",
+          "properties": {
+            "filters": {
+              "description": "List of Filter references to use at egress.",
+              "type": "array",
+              "title": "Filters",
+              "items": {
+                "type": "string"
+              },
+              "x-eda-nokia-com": {
+                "ui-auto-completes": [
+                  {
+                    "condition": "true",
+                    "type": "gvr",
+                    "group": "filters.eda.nokia.com",
+                    "resource": "filters"
+                  }
+                ],
+                "ui-order-priority": 300
+              }
+            },
+            "qosPolicies": {
+              "description": "List of QoS Egress policy references to use at egress.",
+              "type": "array",
+              "title": "QoS Egress Policy",
+              "items": {
+                "type": "string"
+              },
+              "x-eda-nokia-com": {
+                "ui-auto-completes": [
+                  {
+                    "condition": "true",
+                    "type": "gvr",
+                    "group": "qos.eda.nokia.com",
+                    "resource": "egresspolicys"
+                  }
+                ],
+                "ui-order-priority": 400,
+                "ui-single-line-group": "QoS Policy",
+                "ui-column-span": 2
+              }
+            }
+          }
+        },
+        "ingress": {
+          "description": "Manages actions on traffic at Ingress.",
+          "type": "object",
+          "title": "Ingress Actions",
+          "properties": {
+            "filters": {
+              "description": "List of Filter references to use at ingress.",
+              "type": "array",
+              "title": "Filters",
+              "items": {
+                "type": "string"
+              },
+              "x-eda-nokia-com": {
+                "ui-auto-completes": [
+                  {
+                    "condition": "true",
+                    "type": "gvr",
+                    "group": "filters.eda.nokia.com",
+                    "resource": "filters"
+                  }
+                ],
+                "ui-order-priority": 100,
+                "ui-single-line-group": "FiltersClassifiers",
+                "ui-column-span": 2
+              }
+            },
+            "qosPolicies": {
+              "description": "List of QoS Ingress policy references to use at ingress.",
+              "type": "array",
+              "title": "QoS Ingress Policy",
+              "items": {
+                "type": "string"
+              },
+              "x-eda-nokia-com": {
+                "ui-auto-completes": [
+                  {
+                    "condition": "true",
+                    "type": "gvr",
+                    "group": "qos.eda.nokia.com",
+                    "resource": "ingresspolicys"
+                  }
+                ],
+                "ui-order-priority": 400,
+                "ui-single-line-group": "QoS Policy",
+                "ui-column-span": 2
+              }
+            }
+          }
+        },
+        "interface": {
+          "description": "Reference to an Interface resource to attach this BridgeInterface.",
+          "type": "string",
+          "title": "Interface",
+          "x-eda-nokia-com": {
+            "ui-category": "BridgeInterface",
+            "ui-auto-completes": [
+              {
+                "condition": "true",
+                "type": "gvr",
+                "group": "interfaces.eda.nokia.com",
+                "resource": "interfaces"
+              }
+            ],
+            "ui-order-priority": 300,
+            "ui-single-line-group": "VLANInterface",
+            "ui-column-span": 2
+          }
+        },
+        "l2MTU": {
+          "description": "L2 MTU specifies the maximum sized Ethernet frame that can be transmitted on the subinterface. If a frame exceeds this size it is discarded. If the l2-mtu of the subinterface exceeds the port-mtu of the associated interface, the subinterface will remain operationally down.",
+          "type": "integer",
+          "format": "int32",
+          "title": "L2 MTU",
+          "maximum": 9500,
+          "minimum": 1450,
+          "x-eda-nokia-com": {
+            "ui-order-priority": 700
+          }
+        },
+        "macDuplicationDetectionAction": {
+          "description": "Override for Mac Duplication Detection action if enabled in the associated BridgeDomain.",
+          "type": "string",
+          "title": "MAC Duplication Detection Action",
+          "enum": [
+            "Blackhole",
+            "OperDown",
+            "StopLearning",
+            "BridgeDomainAction"
+          ],
+          "x-eda-nokia-com": {
+            "ui-category": "BridgeInterface",
+            "ui-order-priority": 400,
+            "ui-column-span": 2
+          }
+        },
+        "splitHorizonGroup": {
+          "description": "Split Horizon Group to be used for this BridgeInterface. The subinterface within this BridgeInterface will be a member of this Split Horizon Group.",
+          "type": "string",
+          "title": "Split Horizon Group",
+          "x-eda-nokia-com": {
+            "ui-order-priority": 800
+          }
+        },
+        "uplink": {
+          "description": "The Uplink between your access breakout switch and your leaf switch.",
+          "type": "object",
+          "title": "Uplink",
+          "properties": {
+            "egress": {
+              "description": "Manages actions on traffic at Egress of the Local endpoint of the Uplink.",
+              "type": "object",
+              "title": "Egress",
+              "properties": {
+                "filters": {
+                  "description": "List of Filter references to use at egress.",
+                  "type": "array",
+                  "title": "Filters",
+                  "items": {
+                    "type": "string"
+                  },
+                  "x-eda-nokia-com": {
+                    "ui-auto-completes": [
+                      {
+                        "condition": "true",
+                        "type": "gvr",
+                        "group": "filters.eda.nokia.com",
+                        "resource": "filters"
+                      }
+                    ],
+                    "ui-order-priority": 300
+                  }
+                },
+                "qosPolicies": {
+                  "description": "List of QoS Egress policy references to use at egress.",
+                  "type": "array",
+                  "title": "QoS Egress Policy",
+                  "items": {
+                    "type": "string"
+                  },
+                  "x-eda-nokia-com": {
+                    "ui-auto-completes": [
+                      {
+                        "condition": "true",
+                        "type": "gvr",
+                        "group": "qos.eda.nokia.com",
+                        "resource": "egresspolicys"
+                      }
+                    ],
+                    "ui-order-priority": 400,
+                    "ui-single-line-group": "QoS Policy",
+                    "ui-column-span": 2
+                  }
+                }
+              },
+              "x-eda-nokia-com": {
+                "ui-order-priority": 500,
+                "ui-column-span": 2
+              }
+            },
+            "ingress": {
+              "description": "Manages actions on traffic at Ingress of the Local endpoint of the Uplink.",
+              "type": "object",
+              "title": "Ingress",
+              "properties": {
+                "filters": {
+                  "description": "List of Filter references to use at ingress.",
+                  "type": "array",
+                  "title": "Filters",
+                  "items": {
+                    "type": "string"
+                  },
+                  "x-eda-nokia-com": {
+                    "ui-auto-completes": [
+                      {
+                        "condition": "true",
+                        "type": "gvr",
+                        "group": "filters.eda.nokia.com",
+                        "resource": "filters"
+                      }
+                    ],
+                    "ui-order-priority": 100,
+                    "ui-single-line-group": "FiltersClassifiers",
+                    "ui-column-span": 2
+                  }
+                },
+                "qosPolicies": {
+                  "description": "List of QoS Ingress policy references to use at ingress.",
+                  "type": "array",
+                  "title": "QoS Ingress Policy",
+                  "items": {
+                    "type": "string"
+                  },
+                  "x-eda-nokia-com": {
+                    "ui-auto-completes": [
+                      {
+                        "condition": "true",
+                        "type": "gvr",
+                        "group": "qos.eda.nokia.com",
+                        "resource": "ingresspolicys"
+                      }
+                    ],
+                    "ui-order-priority": 400,
+                    "ui-single-line-group": "QoS Policy",
+                    "ui-column-span": 2
+                  }
+                }
+              },
+              "x-eda-nokia-com": {
+                "ui-order-priority": 400,
+                "ui-column-span": 2
+              }
+            },
+            "uplinkSelectors": {
+              "description": "Selects TopoLinks which connect a leaf switch to a breakout switch. This is the uplink between your access breakout switch and your leaf switch.  There can only be a single TopoLink between the access breakout switch and the leaf switch, if more than one TopoLink is present between two devices the transaction will fail.",
+              "type": "array",
+              "format": "labelselector",
+              "title": "Uplink Selector",
+              "items": {
+                "type": "string"
+              },
+              "x-eda-nokia-com": {
+                "ui-auto-completes": [
+                  {
+                    "condition": "true",
+                    "type": "labelselector",
+                    "group": "core.eda.nokia.com",
+                    "kind": "TopoLink"
+                  }
+                ],
+                "ui-order-priority": 350,
+                "ui-single-line-group": "uplink",
+                "ui-column-span": 2
+              }
+            },
+            "uplinkVLANID": {
+              "description": "The VLAN ID to be utilized to isolate traffic from the VLAN on the access breakout switch to the leaf switch on the selected uplink TopoLink.",
+              "type": "string",
+              "title": "Uplink VLAN ID",
+              "default": "pool",
+              "x-eda-nokia-com": {
+                "ui-order-priority": 370,
+                "ui-single-line-group": "uplink",
+                "ui-column-span": 2
+              }
+            },
+            "uplinkVLANPool": {
+              "description": "A VLAN from this pool will be utilized to isolate traffic from the VLAN on the access breakout switch to the leaf switch on the selected uplink TopoLink.",
+              "type": "string",
+              "title": "Uplink VLAN Pool",
+              "x-eda-nokia-com": {
+                "ui-auto-completes": [
+                  {
+                    "condition": "true",
+                    "type": "gvr",
+                    "group": "core.eda.nokia.com",
+                    "resource": "indexallocationpools"
+                  }
+                ],
+                "ui-order-priority": 370,
+                "ui-single-line-group": "uplink",
+                "ui-column-span": 2
+              }
+            }
+          }
+        },
+        "vlanID": {
+          "description": "Single value between 1-4094 support, ranges supported in the format x-y,x-y, or the special keyword null, any, untagged or pool for auto allocation.",
+          "type": "string",
+          "title": "VLAN ID",
+          "x-eda-nokia-com": {
+            "ui-category": "BridgeInterface",
+            "ui-order-priority": 200,
+            "ui-single-line-group": "VLANInterface",
+            "ui-column-span": 2
+          }
+        }
+      },
+      "x-eda-nokia-com": {
+        "ui-order-priority": 30
+      }
+    },
+    "status": {
+      "type": "object",
+      "title": "Status",
+      "properties": {
+        "health": {
+          "description": "Indicates the health score of the BridgeInterface.",
+          "type": "integer",
+          "format": "int32",
+          "title": "Health Score",
+          "maximum": 100,
+          "x-eda-nokia-com": {
+            "ui-visible-if": "false"
+          }
+        },
+        "healthScoreReason": {
+          "description": "Indicates the reason for the health score.",
+          "type": "string",
+          "title": "Health Score Reason",
+          "x-eda-nokia-com": {
+            "ui-visible-if": "false"
+          }
+        },
+        "lastChangeTime": {
+          "description": "The time when the state of the resource last changed.",
+          "type": "string",
+          "format": "date-time",
+          "title": "Last Change"
+        },
+        "operationalState": {
+          "description": "Operational state of the BridgeInterface.",
+          "type": "string",
+          "title": "Operational State",
+          "enum": [
+            "Up",
+            "Down",
+            "Degraded",
+            "Unknown"
+          ],
+          "x-eda-nokia-com": {
+            "ui-render": [
+              {
+                "condition": "field===\"Up\"",
+                "color": "kpi_success",
+                "icon": "ArrowUpCircle"
+              },
+              {
+                "condition": "field===\"Degraded\"",
+                "color": "kpi_major",
+                "icon": "AlarmCircle"
+              },
+              {
+                "condition": "field===\"Down\"",
+                "color": "kpi_critical",
+                "icon": "ArrowDownCircle"
+              },
+              {
+                "condition": "field===\"Unknown\"",
+                "color": "kpi_warning",
+                "icon": "RemoveCircle"
+              }
+            ]
+          }
+        },
+        "subinterfaces": {
+          "description": "Sub-interfaces status within the BridgeInterface.",
+          "type": "array",
+          "title": "Sub-Interfaces Status",
+          "items": {
+            "type": "object",
+            "required": [
+              "interface",
+              "interfaceResource",
+              "node",
+              "nodeInterface"
+            ],
+            "properties": {
+              "enabled": {
+                "description": "The administrative status of the SubInterface.",
+                "type": "boolean",
+                "title": "Enabled",
+                "x-eda-nokia-com": {
+                  "ui-render": [
+                    {
+                      "condition": "field===true",
+                      "color": "kpi_info",
+                      "icon": "ToggleOn",
+                      "text": "True"
+                    },
+                    {
+                      "condition": "field===false",
+                      "color": "kpi_disabled",
+                      "icon": "ToggleOff",
+                      "text": "False"
+                    }
+                  ]
+                }
+              },
+              "interface": {
+                "description": "Normalized interface name.",
+                "type": "string",
+                "title": "Interface"
+              },
+              "interfaceResource": {
+                "description": "Eda interface resource.",
+                "type": "string",
+                "title": "Interface Resource"
+              },
+              "lastChangeTime": {
+                "description": "Indicates when this SubInterface last changed state.",
+                "type": "string",
+                "title": "Last Change"
+              },
+              "node": {
+                "description": "Reference to Node object.",
+                "type": "string",
+                "title": "Node"
+              },
+              "nodeInterface": {
+                "description": "Node specific interface name.",
+                "type": "string",
+                "title": "Node Interface"
+              },
+              "operatingSystem": {
+                "description": "Operating System of the Node.",
+                "type": "string",
+                "title": "Operating System"
+              },
+              "operationalState": {
+                "description": "Indicates the current operational state of the SubInterface.",
+                "type": "string",
+                "title": "Operational State",
+                "enum": [
+                  "Up",
+                  "Down",
+                  "Degraded",
+                  "Unknown"
+                ],
+                "x-eda-nokia-com": {
+                  "ui-render": [
+                    {
+                      "condition": "field===\"Up\"",
+                      "color": "kpi_success",
+                      "icon": "ArrowUpCircle"
+                    },
+                    {
+                      "condition": "field===\"Degraded\"",
+                      "color": "kpi_major",
+                      "icon": "AlarmCircle"
+                    },
+                    {
+                      "condition": "field===\"Down\"",
+                      "color": "kpi_critical",
+                      "icon": "ArrowDownCircle"
+                    },
+                    {
+                      "condition": "field===\"Unknown\"",
+                      "color": "kpi_warning",
+                      "icon": "RemoveCircle"
+                    }
+                  ]
+                }
+              },
+              "subinterfaceIndex": {
+                "description": "Index allocated to the subinterface on the associated interface for the given VLAN.",
+                "type": "integer",
+                "format": "int64",
+                "title": "Sub Interface Index"
+              },
+              "vlanID": {
+                "description": "vlan assigned to this subinterface.",
+                "type": "string",
+                "title": "VLAN ID"
+              }
+            }
+          }
+        },
+        "uplinks": {
+          "description": "Uplinks status within the BridgeInterface.",
+          "type": "array",
+          "title": "Uplinks Status",
+          "items": {
+            "type": "object",
+            "required": [
+              "interface",
+              "interfaceResource",
+              "node",
+              "nodeInterface"
+            ],
+            "properties": {
+              "enabled": {
+                "description": "The administrative status of the SubInterface.",
+                "type": "boolean",
+                "title": "Enabled",
+                "x-eda-nokia-com": {
+                  "ui-render": [
+                    {
+                      "condition": "field===true",
+                      "color": "kpi_info",
+                      "icon": "ToggleOn",
+                      "text": "True"
+                    },
+                    {
+                      "condition": "field===false",
+                      "color": "kpi_disabled",
+                      "icon": "ToggleOff",
+                      "text": "False"
+                    }
+                  ]
+                }
+              },
+              "interface": {
+                "description": "Normalized interface name.",
+                "type": "string",
+                "title": "Interface"
+              },
+              "interfaceResource": {
+                "description": "Eda interface resource.",
+                "type": "string",
+                "title": "Interface Resource"
+              },
+              "lastChangeTime": {
+                "description": "Indicates when this SubInterface last changed state.",
+                "type": "string",
+                "title": "Last Change"
+              },
+              "node": {
+                "description": "Reference to Node object.",
+                "type": "string",
+                "title": "Node"
+              },
+              "nodeInterface": {
+                "description": "Node specific interface name.",
+                "type": "string",
+                "title": "Node Interface"
+              },
+              "operatingSystem": {
+                "description": "Operating System of the Node.",
+                "type": "string",
+                "title": "Operating System"
+              },
+              "operationalState": {
+                "description": "Indicates the current operational state of the SubInterface.",
+                "type": "string",
+                "title": "Operational State",
+                "enum": [
+                  "Up",
+                  "Down",
+                  "Degraded",
+                  "Unknown"
+                ],
+                "x-eda-nokia-com": {
+                  "ui-render": [
+                    {
+                      "condition": "field===\"Up\"",
+                      "color": "kpi_success",
+                      "icon": "ArrowUpCircle"
+                    },
+                    {
+                      "condition": "field===\"Degraded\"",
+                      "color": "kpi_major",
+                      "icon": "AlarmCircle"
+                    },
+                    {
+                      "condition": "field===\"Down\"",
+                      "color": "kpi_critical",
+                      "icon": "ArrowDownCircle"
+                    },
+                    {
+                      "condition": "field===\"Unknown\"",
+                      "color": "kpi_warning",
+                      "icon": "RemoveCircle"
+                    }
+                  ]
+                }
+              },
+              "subinterfaceIndex": {
+                "description": "Index allocated to the subinterface on the associated interface for the given VLAN.",
+                "type": "integer",
+                "format": "int64",
+                "title": "Sub Interface Index"
+              },
+              "vlanID": {
+                "description": "vlan assigned to this subinterface.",
+                "type": "string",
+                "title": "VLAN ID"
+              }
+            }
+          }
+        }
+      },
+      "readOnly": true,
+      "x-eda-nokia-com": {
+        "ui-order-priority": 20
+      }
+    }
+  }
+}

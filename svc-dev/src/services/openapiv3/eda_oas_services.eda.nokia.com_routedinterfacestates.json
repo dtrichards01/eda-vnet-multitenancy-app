@@ -1,0 +1,184 @@
+{
+  "description": "RoutedInterfaceState is the Schema for the routedinterfacestates API",
+  "type": "object",
+  "properties": {
+    "apiVersion": {
+      "description": "APIVersion defines the versioned schema of this representation of an object.\nServers should convert recognized schemas to the latest internal value, and\nmay reject unrecognized values.\nMore info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources",
+      "type": "string"
+    },
+    "kind": {
+      "description": "Kind is a string value representing the REST resource this object represents.\nServers may infer this from the endpoint the client submits requests to.\nCannot be updated.\nIn CamelCase.\nMore info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds",
+      "type": "string"
+    },
+    "metadata": {
+      "type": "object"
+    },
+    "spec": {
+      "description": "RoutedInterfaceStateSpec defines the desired state of RoutedInterfaceState",
+      "type": "object",
+      "title": "Specification",
+      "required": [
+        "router",
+        "routerConfiguredName",
+        "subinterfaces"
+      ],
+      "properties": {
+        "bfdEnabled": {
+          "type": "boolean"
+        },
+        "ipv4Addresses": {
+          "description": "List of IPv4 addresses",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "ipPrefix"
+            ],
+            "properties": {
+              "ipPrefix": {
+                "description": "IP Address and prefix length in CIDR notation.",
+                "type": "string",
+                "format": "ip",
+                "title": "IP Prefix",
+                "x-eda-nokia-com": {
+                  "ui-unique-key": true,
+                  "ui-order-priority": 1000
+                }
+              },
+              "primary": {
+                "description": "Indicates which address to use as primary.",
+                "type": "boolean",
+                "title": "Primary",
+                "x-eda-nokia-com": {
+                  "ui-render": [
+                    {
+                      "condition": "field===true",
+                      "color": "kpi_info",
+                      "icon": "ToggleOn",
+                      "text": "True"
+                    },
+                    {
+                      "condition": "field===false",
+                      "color": "kpi_disabled",
+                      "icon": "ToggleOff",
+                      "text": "False"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "ipv6Addresses": {
+          "description": "List of IPv6 addresses",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "ipPrefix"
+            ],
+            "properties": {
+              "ipPrefix": {
+                "description": "IP Address and prefix length in CIDR notation.",
+                "type": "string",
+                "format": "ip",
+                "title": "IP Prefix",
+                "x-eda-nokia-com": {
+                  "ui-unique-key": true,
+                  "ui-order-priority": 1000
+                }
+              },
+              "primary": {
+                "description": "Indicates which address to use as primary.",
+                "type": "boolean",
+                "title": "Primary",
+                "x-eda-nokia-com": {
+                  "ui-render": [
+                    {
+                      "condition": "field===true",
+                      "color": "kpi_info",
+                      "icon": "ToggleOn",
+                      "text": "True"
+                    },
+                    {
+                      "condition": "field===false",
+                      "color": "kpi_disabled",
+                      "icon": "ToggleOff",
+                      "text": "False"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "router": {
+          "description": "Router the RoutedInterface is attached to",
+          "type": "string"
+        },
+        "routerConfiguredName": {
+          "type": "string"
+        },
+        "subinterfaces": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "interface",
+              "interfaceResource",
+              "node",
+              "nodeInterface"
+            ],
+            "properties": {
+              "interface": {
+                "description": "Normalized interface name",
+                "type": "string"
+              },
+              "interfaceResource": {
+                "description": "Eda interface resource",
+                "type": "string"
+              },
+              "node": {
+                "description": "Reference to Node object",
+                "type": "string"
+              },
+              "nodeInterface": {
+                "description": "Node specific interface name",
+                "type": "string"
+              },
+              "nodeSubinterface": {
+                "description": "Node specific subinterface name",
+                "type": "string"
+              },
+              "operatingSystem": {
+                "description": "Operating System of the Node",
+                "type": "string"
+              },
+              "subinterfaceIndex": {
+                "description": "Index allocated to the subinterface on the associated interface for the given VLAN",
+                "type": "integer",
+                "format": "int64"
+              },
+              "vlanID": {
+                "description": "vlan assigned to this subinterface",
+                "type": "string"
+              }
+            }
+          }
+        }
+      },
+      "x-eda-nokia-com": {
+        "ui-order-priority": 30
+      }
+    },
+    "status": {
+      "description": "RoutedInterfaceStateStatus defines the observed state of RoutedInterfaceState",
+      "type": "object",
+      "title": "Status",
+      "readOnly": true,
+      "x-eda-nokia-com": {
+        "ui-order-priority": 20
+      }
+    }
+  }
+}

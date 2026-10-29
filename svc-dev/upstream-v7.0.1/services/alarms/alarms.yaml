@@ -1,0 +1,231 @@
+apiVersion: core.eda.nokia.com/v1
+kind: AlarmDefinition
+metadata:
+  name: subinterfacedown-services.eda.nokia.com
+  namespace: _base_
+spec:
+  sourceGroup: 'services.eda.nokia.com'
+  type: 'SubinterfaceDown'
+  description: 'This alarm is raised when the operational state of a subinterface is "down"'
+  severity: 'critical'
+  group: 'services.eda.nokia.com'
+---
+apiVersion: core.eda.nokia.com/v1
+kind: AlarmDefinition
+metadata:
+  name: routedinterfacedown-services.eda.nokia.com
+  namespace: _base_
+spec:
+  sourceGroup: 'services.eda.nokia.com'
+  type: 'RoutedInterfaceDown'
+  description: 'This alarm is raised when a routed interface is in the "down" state.'
+  severity: 'critical'
+  kind: 'RoutedInterface'
+  group: 'services.eda.nokia.com'
+---
+apiVersion: core.eda.nokia.com/v1
+kind: AlarmDefinition
+metadata:
+  name: routedinterfacedegraded-services.eda.nokia.com
+  namespace: _base_
+spec:
+  sourceGroup: 'services.eda.nokia.com'
+  type: 'RoutedInterfaceDegraded'
+  description: 'This alarm is raised when a routed interface is in the "degraded" state.'
+  severity: 'major'
+  kind: 'RoutedInterface'
+  group: 'services.eda.nokia.com'
+---
+apiVersion: core.eda.nokia.com/v1
+kind: AlarmDefinition
+metadata:
+  name: bridgeinterfacedown-services.eda.nokia.com
+  namespace: _base_
+spec:
+  sourceGroup: 'services.eda.nokia.com'
+  type: 'BridgeInterfaceDown'
+  description: 'This alarm is raised when the BridgeInterface CR is in the "down" state.'
+  severity: 'critical'
+  kind: 'BridgeInterface'
+  group: 'services.eda.nokia.com'
+---
+apiVersion: core.eda.nokia.com/v1
+kind: AlarmDefinition
+metadata:
+  name: bridgeinterfacedegraded-services.eda.nokia.com
+  namespace: _base_
+spec:
+  sourceGroup: 'services.eda.nokia.com'
+  type: 'BridgeInterfaceDegraded'
+  description: 'This alarm is raised when the BridgeInterface CR is in the "degraded" state.'
+  severity: 'major'
+  kind: 'BridgeInterface'
+  group: 'services.eda.nokia.com'
+---
+apiVersion: core.eda.nokia.com/v1
+kind: AlarmDefinition
+metadata:
+  name: vlandown-services.eda.nokia.com
+  namespace: _base_
+spec:
+  sourceGroup: 'services.eda.nokia.com'
+  type: 'VLANDown'
+  description: 'This alarm is raised when all the subinterfaces associated with the VLAN are down.'
+  severity: 'critical'
+  kind: 'VLAN'
+  group: 'services.eda.nokia.com'
+---
+apiVersion: core.eda.nokia.com/v1
+kind: AlarmDefinition
+metadata:
+  name: vlandegraded-services.eda.nokia.com
+  namespace: _base_
+spec:
+  sourceGroup: 'services.eda.nokia.com'
+  type: 'VLANDegraded'
+  description: 'This alarm is raised when some but not all the sub-interfaces associated with the VLAN are down.'
+  severity: 'major'
+  kind: 'VLAN'
+  group: 'services.eda.nokia.com'
+---
+apiVersion: core.eda.nokia.com/v1
+kind: AlarmDefinition
+metadata:
+  name: irbinterfacedown-services.eda.nokia.com
+  namespace: _base_
+spec:
+  sourceGroup: 'services.eda.nokia.com'
+  type: 'IRBInterfaceDown'
+  description: 'This alarm is raised when an IRBInterface is in the "down" state.'
+  severity: 'critical'
+  kind: 'IRBInterface'
+  group: 'services.eda.nokia.com'
+---
+apiVersion: core.eda.nokia.com/v1
+kind: AlarmDefinition
+metadata:
+  name: irbinterfacedegraded-services.eda.nokia.com
+  namespace: _base_
+spec:
+  sourceGroup: 'services.eda.nokia.com'
+  type: 'IRBInterfaceDegraded'
+  description: 'This alarm is raised when an IRBInterface is in the "degraded" state.'
+  severity: 'major'
+  kind: 'IRBInterface'
+  group: 'services.eda.nokia.com'
+---
+apiVersion: core.eda.nokia.com/v1
+kind: AlarmDefinition
+metadata:
+  name: bridgedomainmemberdown-services.eda.nokia.com
+  namespace: _base_
+spec:
+  sourceGroup: 'services.eda.nokia.com'
+  type: 'BridgeDomainMemberDown'
+  description: 'This alarm is raised when a BridgeDomain operational state is "down".'
+  severity: 'major'
+  kind: 'BridgeDomain'
+  group: 'services.eda.nokia.com'
+---
+apiVersion: core.eda.nokia.com/v1
+kind: AlarmDefinition
+metadata:
+  name: bridgedomaindown-services.eda.nokia.com
+  namespace: _base_
+spec:
+  sourceGroup: 'services.eda.nokia.com'
+  type: 'BridgeDomainDown'
+  description: 'This alarm is raised when a BridgeDomain operational state is "down".'
+  severity: 'critical'
+  kind: 'BridgeDomain'
+  group: 'services.eda.nokia.com'
+---
+apiVersion: core.eda.nokia.com/v1
+kind: AlarmDefinition
+metadata:
+  name: bridgedomaindegraded-services.eda.nokia.com
+  namespace: _base_
+spec:
+  sourceGroup: 'services.eda.nokia.com'
+  type: 'BridgeDomainDegraded'
+  description: 'The alarm is raised when a BridgeDomain operational state is "degraded".'
+  severity: 'major'
+  kind: 'BridgeDomain'
+  group: 'services.eda.nokia.com'
+---
+apiVersion: core.eda.nokia.com/v1
+kind: AlarmDefinition
+metadata:
+  name: vxlaninterfacedown-services.eda.nokia.com
+  namespace: _base_
+spec:
+  sourceGroup: 'services.eda.nokia.com'
+  type: 'VXLANInterfaceDown'
+  description: 'The alarm is raised when the operational state of VXLAN interface is "down".'
+  severity: 'critical'
+  group: 'services.eda.nokia.com'
+---
+apiVersion: core.eda.nokia.com/v1
+kind: AlarmDefinition
+metadata:
+  name: routermemberdown-services.eda.nokia.com
+  namespace: _base_
+spec:
+  sourceGroup: 'services.eda.nokia.com'
+  type: 'RouterMemberDown'
+  description: 'This alarm is raised when the operational state of a Router instance on a given node is "down".'
+  severity: 'major'
+  kind: 'Router'
+  group: 'services.eda.nokia.com'
+---
+apiVersion: core.eda.nokia.com/v1
+kind: AlarmDefinition
+metadata:
+  name: routerdown-services.eda.nokia.com
+  namespace: _base_
+spec:
+  sourceGroup: 'services.eda.nokia.com'
+  type: 'RouterDown'
+  description: 'This alarm is raised when a Router operational state is "down".'
+  severity: 'critical'
+  kind: 'Router'
+  group: 'services.eda.nokia.com'
+---
+apiVersion: core.eda.nokia.com/v1
+kind: AlarmDefinition
+metadata:
+  name: routerdegraded-services.eda.nokia.com
+  namespace: _base_
+spec:
+  sourceGroup: 'services.eda.nokia.com'
+  type: 'RouterDegraded'
+  description: 'This alarm is raised when a Router operational state is "degraded".'
+  severity: 'major'
+  kind: 'Router'
+  group: 'services.eda.nokia.com'
+---
+apiVersion: core.eda.nokia.com/v1
+kind: AlarmDefinition
+metadata:
+  name: virtualnetworkdown-services.eda.nokia.com
+  namespace: _base_
+spec:
+  sourceGroup: 'services.eda.nokia.com'
+  type: 'VirtualNetworkDown'
+  description: 'This alarm is raised when the operational state of the VirtualNetwork is "Down"'
+  severity: 'critical'
+  kind: 'VirtualNetwork'
+  group: 'services.eda.nokia.com'
+---
+apiVersion: core.eda.nokia.com/v1
+kind: AlarmDefinition
+metadata:
+  name: virtualnetworkdegraded-services.eda.nokia.com
+  namespace: _base_
+spec:
+  sourceGroup: 'services.eda.nokia.com'
+  type: 'VirtualNetworkDegraded'
+  description: 'This alarm is raised when the operational state of the VirtualNetwork is "Degraded"'
+  severity: 'critical'
+  kind: 'VirtualNetwork'
+  group: 'services.eda.nokia.com'

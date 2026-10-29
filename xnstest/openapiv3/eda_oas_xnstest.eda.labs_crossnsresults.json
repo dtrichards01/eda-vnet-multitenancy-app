@@ -1,0 +1,46 @@
+{
+  "type": "object",
+  "title": "Cross Namespace Result",
+  "properties": {
+    "apiVersion": {
+      "type": "string"
+    },
+    "kind": {
+      "type": "string"
+    },
+    "metadata": {
+      "type": "object"
+    },
+    "spec": {
+      "type": "object",
+      "title": "Specification",
+      "properties": {
+        "source": {
+          "type": "string",
+          "title": "Source Namespace"
+        },
+        "message": {
+          "type": "string",
+          "title": "Message"
+        }
+      }
+    },
+    "status": {
+      "type": "object",
+      "title": "Status",
+      "readOnly": true,
+      "properties": {
+        "message": {
+          "type": "string",
+          "title": "Message"
+        }
+      }
+    }
+  },
+  "x-eda-nokia-com": {
+    "ui-default-columns": [
+      ".spec.source",
+      ".spec.message"
+    ]
+  }
+}

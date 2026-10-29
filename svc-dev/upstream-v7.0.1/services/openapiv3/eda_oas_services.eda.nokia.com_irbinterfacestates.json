@@ -1,0 +1,228 @@
+{
+  "description": "IRBInterfaceState is the Schema for the irbinterfacestates API",
+  "type": "object",
+  "properties": {
+    "apiVersion": {
+      "description": "APIVersion defines the versioned schema of this representation of an object.\nServers should convert recognized schemas to the latest internal value, and\nmay reject unrecognized values.\nMore info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources",
+      "type": "string"
+    },
+    "kind": {
+      "description": "Kind is a string value representing the REST resource this object represents.\nServers may infer this from the endpoint the client submits requests to.\nCannot be updated.\nIn CamelCase.\nMore info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds",
+      "type": "string"
+    },
+    "metadata": {
+      "type": "object"
+    },
+    "spec": {
+      "description": "IRBInterfaceStateSpec defines the desired state of IRBInterfaceState",
+      "type": "object",
+      "title": "Specification",
+      "required": [
+        "bridgeDomain",
+        "bridgeDomainConfiguredName",
+        "router",
+        "routerConfiguredName"
+      ],
+      "properties": {
+        "bfdEnabled": {
+          "type": "boolean"
+        },
+        "bridgeDomain": {
+          "description": "Router the IRBInterface is attached to",
+          "type": "string"
+        },
+        "bridgeDomainConfiguredName": {
+          "type": "string"
+        },
+        "interfaces": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "node",
+              "nodeInterface"
+            ],
+            "properties": {
+              "ipv4Addresses": {
+                "description": "List of IPv4 addresses",
+                "type": "array",
+                "title": "IPv4 Addresses",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "ipPrefix"
+                  ],
+                  "properties": {
+                    "anycast": {
+                      "description": "Indicates if the address is an anycast IRB address.",
+                      "type": "boolean",
+                      "title": "Anycast",
+                      "x-eda-nokia-com": {
+                        "ui-render": [
+                          {
+                            "condition": "field===true",
+                            "color": "kpi_info",
+                            "icon": "ToggleOn",
+                            "text": "True"
+                          },
+                          {
+                            "condition": "field===false",
+                            "color": "kpi_disabled",
+                            "icon": "ToggleOff",
+                            "text": "False"
+                          }
+                        ],
+                        "ui-order-priority": 3000,
+                        "ui-single-line-group": "anycastPrimary",
+                        "ui-column-span": 2
+                      }
+                    },
+                    "ipPrefix": {
+                      "description": "IP Address and prefix length in CIDR notation.",
+                      "type": "string",
+                      "format": "ip",
+                      "title": "IP Prefix",
+                      "x-eda-nokia-com": {
+                        "ui-unique-key": true,
+                        "ui-order-priority": 1000
+                      }
+                    },
+                    "primary": {
+                      "description": "Indicates which address to use as primary.",
+                      "type": "boolean",
+                      "title": "Primary",
+                      "x-eda-nokia-com": {
+                        "ui-render": [
+                          {
+                            "condition": "field===true",
+                            "color": "kpi_info",
+                            "icon": "ToggleOn",
+                            "text": "True"
+                          },
+                          {
+                            "condition": "field===false",
+                            "color": "kpi_disabled",
+                            "icon": "ToggleOff",
+                            "text": "False"
+                          }
+                        ],
+                        "ui-order-priority": 2000,
+                        "ui-single-line-group": "anycastPrimary",
+                        "ui-column-span": 2
+                      }
+                    }
+                  }
+                }
+              },
+              "ipv6Addresses": {
+                "description": "List of IPv6 addresses",
+                "type": "array",
+                "title": "IPv6 Addresses",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "ipPrefix"
+                  ],
+                  "properties": {
+                    "anycast": {
+                      "description": "Indicates if the address is an anycast IRB address.",
+                      "type": "boolean",
+                      "title": "Anycast",
+                      "x-eda-nokia-com": {
+                        "ui-render": [
+                          {
+                            "condition": "field===true",
+                            "color": "kpi_info",
+                            "icon": "ToggleOn",
+                            "text": "True"
+                          },
+                          {
+                            "condition": "field===false",
+                            "color": "kpi_disabled",
+                            "icon": "ToggleOff",
+                            "text": "False"
+                          }
+                        ],
+                        "ui-order-priority": 3000,
+                        "ui-single-line-group": "anycastPrimary",
+                        "ui-column-span": 2
+                      }
+                    },
+                    "ipPrefix": {
+                      "description": "IP Address and prefix length in CIDR notation.",
+                      "type": "string",
+                      "format": "ip",
+                      "title": "IP Prefix",
+                      "x-eda-nokia-com": {
+                        "ui-unique-key": true,
+                        "ui-order-priority": 1000
+                      }
+                    },
+                    "primary": {
+                      "description": "Indicates which address to use as primary.",
+                      "type": "boolean",
+                      "title": "Primary",
+                      "x-eda-nokia-com": {
+                        "ui-render": [
+                          {
+                            "condition": "field===true",
+                            "color": "kpi_info",
+                            "icon": "ToggleOn",
+                            "text": "True"
+                          },
+                          {
+                            "condition": "field===false",
+                            "color": "kpi_disabled",
+                            "icon": "ToggleOff",
+                            "text": "False"
+                          }
+                        ],
+                        "ui-order-priority": 2000,
+                        "ui-single-line-group": "anycastPrimary",
+                        "ui-column-span": 2
+                      }
+                    }
+                  }
+                }
+              },
+              "node": {
+                "description": "Reference to Node object.",
+                "type": "string",
+                "title": "Node"
+              },
+              "nodeInterface": {
+                "description": "Node specific interface name.",
+                "type": "string",
+                "title": "Node Interface"
+              },
+              "operatingSystem": {
+                "description": "Operating System of the Node.",
+                "type": "string",
+                "title": "Operating System"
+              }
+            }
+          }
+        },
+        "router": {
+          "description": "Router the IRBInterface is attached to",
+          "type": "string"
+        },
+        "routerConfiguredName": {
+          "type": "string"
+        }
+      },
+      "x-eda-nokia-com": {
+        "ui-order-priority": 30
+      }
+    },
+    "status": {
+      "description": "IRBInterfaceStateStatus defines the observed state of IRBInterfaceState",
+      "type": "object",
+      "title": "Status",
+      "readOnly": true,
+      "x-eda-nokia-com": {
+        "ui-order-priority": 20
+      }
+    }
+  }
+}

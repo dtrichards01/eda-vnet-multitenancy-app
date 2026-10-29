@@ -1,0 +1,141 @@
+{
+  "description": "BridgeInterfaceState is the Schema for the bridgeinterfacestates API",
+  "type": "object",
+  "properties": {
+    "apiVersion": {
+      "description": "APIVersion defines the versioned schema of this representation of an object.\nServers should convert recognized schemas to the latest internal value, and\nmay reject unrecognized values.\nMore info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources",
+      "type": "string"
+    },
+    "kind": {
+      "description": "Kind is a string value representing the REST resource this object represents.\nServers may infer this from the endpoint the client submits requests to.\nCannot be updated.\nIn CamelCase.\nMore info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds",
+      "type": "string"
+    },
+    "metadata": {
+      "type": "object"
+    },
+    "spec": {
+      "description": "BridgeInterfaceStateSpec defines the desired state of BridgeInterfaceState",
+      "type": "object",
+      "title": "Specification",
+      "required": [
+        "bridgeDomain",
+        "bridgeDomainConfiguredName",
+        "subinterfaces"
+      ],
+      "properties": {
+        "bridgeDomain": {
+          "description": "Node BridgeDomain name",
+          "type": "string"
+        },
+        "bridgeDomainConfiguredName": {
+          "type": "string"
+        },
+        "subinterfaces": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "interface",
+              "interfaceResource",
+              "node",
+              "nodeInterface"
+            ],
+            "properties": {
+              "interface": {
+                "description": "Normalized interface name",
+                "type": "string"
+              },
+              "interfaceResource": {
+                "description": "Eda interface resource",
+                "type": "string"
+              },
+              "node": {
+                "description": "Reference to Node object",
+                "type": "string"
+              },
+              "nodeInterface": {
+                "description": "Node specific interface name",
+                "type": "string"
+              },
+              "nodeSubinterface": {
+                "description": "Node specific subinterface name",
+                "type": "string"
+              },
+              "operatingSystem": {
+                "description": "Operating System of the Node",
+                "type": "string"
+              },
+              "subinterfaceIndex": {
+                "description": "Index allocated to the subinterface on the associated interface for the given VLAN",
+                "type": "integer",
+                "format": "int64"
+              },
+              "vlanID": {
+                "description": "vlan assigned to this subinterface",
+                "type": "string"
+              }
+            }
+          }
+        },
+        "uplinks": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "interface",
+              "interfaceResource",
+              "node",
+              "nodeInterface"
+            ],
+            "properties": {
+              "interface": {
+                "description": "Normalized interface name",
+                "type": "string"
+              },
+              "interfaceResource": {
+                "description": "Eda interface resource",
+                "type": "string"
+              },
+              "node": {
+                "description": "Reference to Node object",
+                "type": "string"
+              },
+              "nodeInterface": {
+                "description": "Node specific interface name",
+                "type": "string"
+              },
+              "nodeSubinterface": {
+                "description": "Node specific subinterface name",
+                "type": "string"
+              },
+              "operatingSystem": {
+                "description": "Operating System of the Node",
+                "type": "string"
+              },
+              "subinterfaceIndex": {
+                "description": "Index allocated to the subinterface on the associated interface for the given VLAN",
+                "type": "integer",
+                "format": "int64"
+              },
+              "vlanID": {
+                "description": "vlan assigned to this subinterface",
+                "type": "string"
+              }
+            }
+          }
+        }
+      },
+      "x-eda-nokia-com": {
+        "ui-order-priority": 30
+      }
+    },
+    "status": {
+      "type": "object",
+      "title": "Status",
+      "readOnly": true,
+      "x-eda-nokia-com": {
+        "ui-order-priority": 20
+      }
+    }
+  }
+}

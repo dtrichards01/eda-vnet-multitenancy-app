@@ -1,0 +1,6 @@
+apiVersion: core.eda.nokia.com/v1
+kind: ClientTable
+metadata:
+  name: networks
+spec:
+  keys: {"description": "networks is the Client Table Schema for the networks Client Table", "type": "object", "required": ["mac", "ip"], "properties": {"mac": {"description": "The MAC address of the discovered client. Formatting is in lower case.", "type": "string", "title": "MAC", "x-eda-nokia-com": {"ui-order-priority": 1}}, "ip": {"description": "The IP address of the discovered client.", "type": "string", "title": "IP", "x-eda-nokia-com": {"ui-order-priority": 2}}, "bridgeDomain": {"description": "The EDA BridgeDomain aka network-instance on which this endpoint is learned. Note that either BridgeDomain or Router are mandatory.", "type": "string", "title": "Bridge Domain", "x-eda-nokia-com": {"ui-order-priority": 3}}, "router": {"description": "The IP Router aka VRF associated with this endpoint via an IRB interface. Empty string for L2-only clients. Note that either BridgeDomain or Router are mandatory.", "type": "string", "title": "Router", "x-eda-nokia-com": {"ui-order-priority": 4}}}}

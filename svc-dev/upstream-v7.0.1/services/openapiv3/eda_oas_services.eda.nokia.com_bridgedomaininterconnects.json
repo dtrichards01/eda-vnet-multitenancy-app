@@ -1,0 +1,540 @@
+{
+  "description": "BridgeDomainInterconnect is the Schema for the bridgedomaininterconnects API",
+  "type": "object",
+  "properties": {
+    "apiVersion": {
+      "description": "APIVersion defines the versioned schema of this representation of an object.\nServers should convert recognized schemas to the latest internal value, and\nmay reject unrecognized values.\nMore info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources",
+      "type": "string"
+    },
+    "kind": {
+      "description": "Kind is a string value representing the REST resource this object represents.\nServers may infer this from the endpoint the client submits requests to.\nCannot be updated.\nIn CamelCase.\nMore info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds",
+      "type": "string"
+    },
+    "metadata": {
+      "type": "object"
+    },
+    "spec": {
+      "description": "BridgeDomainInterconnectSpec defines the desired state of BridgeDomainInterconnect",
+      "type": "object",
+      "title": "Specification",
+      "required": [
+        "bridgeDomainRef",
+        "interconnectBGPInstance"
+      ],
+      "properties": {
+        "bridgeDomainRef": {
+          "description": "Reference to the BridgeDomain instance to interconnect.",
+          "type": "object",
+          "title": "Bridge Domain Reference",
+          "required": [
+            "name"
+          ],
+          "properties": {
+            "name": {
+              "description": "Name of the BridgeDomain instance.",
+              "type": "string",
+              "title": "Bridge Domain Name",
+              "x-eda-nokia-com": {
+                "ui-auto-completes": [
+                  {
+                    "condition": "!isSet(\"self.namespace\")",
+                    "type": "gvk",
+                    "group": "services.eda.nokia.com",
+                    "kind": "BridgeDomain"
+                  },
+                  {
+                    "condition": "isSet(\"self.namespace\")",
+                    "type": "gvk",
+                    "group": "services.eda.nokia.com",
+                    "kind": "BridgeDomain",
+                    "namespace-expression": "self.namespace"
+                  }
+                ],
+                "ui-order-priority": 1000,
+                "ui-single-line-group": "BridgeDomain",
+                "ui-column-span": 2
+              }
+            },
+            "namespace": {
+              "description": "Namespace of the BridgeDomain instance, if different from the referencing BridgeDomainInterconnect namespace.",
+              "type": "string",
+              "title": "Bridge Domain Namespace",
+              "x-eda-nokia-com": {
+                "ui-auto-completes": [
+                  {
+                    "condition": "true",
+                    "type": "namespace"
+                  }
+                ],
+                "ui-order-priority": 1100,
+                "ui-single-line-group": "BridgeDomain",
+                "ui-column-span": 2
+              }
+            }
+          },
+          "x-eda-nokia-com": {
+            "ui-order-priority": 2000,
+            "ui-column-span": 2
+          }
+        },
+        "interconnectBGPInstance": {
+          "description": "BGP Service Instance parameters for the Interconnect.",
+          "type": "object",
+          "title": "Interconnect BGP Instance",
+          "required": [
+            "encapsulation"
+          ],
+          "properties": {
+            "controlPlane": {
+              "description": "Control plane protocol used for the service instance.",
+              "type": "string",
+              "title": "Control Plane",
+              "default": "EVPN",
+              "enum": [
+                "EVPN"
+              ],
+              "x-eda-nokia-com": {
+                "ui-order-priority": 1000,
+                "ui-single-line-group": "ControlPlaneEncapsulation",
+                "ui-column-span": 2
+              }
+            },
+            "encapsulation": {
+              "description": "Encapsulation type used for the service instance.",
+              "type": "string",
+              "title": "Encapsulation",
+              "enum": [
+                "VXLAN",
+                "MPLS"
+              ],
+              "x-eda-nokia-com": {
+                "ui-order-priority": 1500,
+                "ui-single-line-group": "ControlPlaneEncapsulation",
+                "ui-column-span": 2
+              }
+            },
+            "evi": {
+              "description": "Required for EVPN control plane on SRLinux. Can also be used to auto-derive RDs.",
+              "type": "integer",
+              "format": "int64",
+              "title": "EVI",
+              "x-eda-nokia-com": {
+                "ui-order-priority": 5500,
+                "ui-column-span": 2
+              }
+            },
+            "exportPolicy": {
+              "description": "Reference to a Policy CR that will be used to export routes.",
+              "type": "string",
+              "title": "Export Policy",
+              "x-eda-nokia-com": {
+                "ui-auto-completes": [
+                  {
+                    "condition": "true",
+                    "type": "gvr",
+                    "group": "routingpolicies.eda.nokia.com",
+                    "resource": "policys"
+                  }
+                ],
+                "ui-order-priority": 8000,
+                "ui-single-line-group": "importexportpolicy",
+                "ui-column-span": 2
+              }
+            },
+            "exportTarget": {
+              "description": "Export route target in 'target:N:N' format. One of ExportTarget or ExportPolicy must be specified.",
+              "type": "string",
+              "title": "Export Target",
+              "pattern": "^target.*$",
+              "x-eda-nokia-com": {
+                "ui-order-priority": 7000,
+                "ui-single-line-group": "ImportExport",
+                "ui-column-span": 2
+              }
+            },
+            "importPolicy": {
+              "description": "Reference to a Policy CR that will be used to import routes.",
+              "type": "string",
+              "title": "Import Policy",
+              "x-eda-nokia-com": {
+                "ui-auto-completes": [
+                  {
+                    "condition": "true",
+                    "type": "gvr",
+                    "group": "routingpolicies.eda.nokia.com",
+                    "resource": "policys"
+                  }
+                ],
+                "ui-order-priority": 8000,
+                "ui-single-line-group": "importexportpolicy",
+                "ui-column-span": 2
+              }
+            },
+            "importTarget": {
+              "description": "Import route target in 'target:N:N' format. One of ImportTarget or ImportPolicy must be specified.",
+              "type": "string",
+              "title": "Import Target",
+              "pattern": "^target.*$",
+              "x-eda-nokia-com": {
+                "ui-order-priority": 7000,
+                "ui-single-line-group": "ImportExport",
+                "ui-column-span": 2
+              }
+            },
+            "mpls": {
+              "description": "MPLS encapsulation options. Only applicable if MPLS encapsulation is used.",
+              "type": "object",
+              "title": "MPLS Options",
+              "properties": {
+                "allowedTunnelTypes": {
+                  "description": "Allowed tunnel types for MPLS transport.",
+                  "type": "array",
+                  "title": "Allowed Tunnel Types",
+                  "items": {
+                    "type": "string",
+                    "enum": [
+                      "LDP",
+                      "RSVP",
+                      "BGP",
+                      "SR-ISIS",
+                      "SR-OSPFv2",
+                      "SR-OSPFv3"
+                    ]
+                  },
+                  "x-eda-nokia-com": {
+                    "ui-order-priority": 5000
+                  }
+                },
+                "controlWord": {
+                  "description": "Enable or disable the use of control word. Applicable only to EVPNMPLS service Type.",
+                  "type": "boolean",
+                  "title": "Enable Control Word",
+                  "x-eda-nokia-com": {
+                    "ui-render": [
+                      {
+                        "condition": "field===true",
+                        "color": "kpi_info",
+                        "icon": "ToggleOn",
+                        "text": "True"
+                      },
+                      {
+                        "condition": "field===false",
+                        "color": "kpi_disabled",
+                        "icon": "ToggleOff",
+                        "text": "False"
+                      }
+                    ],
+                    "ui-order-priority": 6000
+                  }
+                }
+              },
+              "x-eda-nokia-com": {
+                "ui-order-priority": 8000
+              }
+            },
+            "routeDistinguisher": {
+              "description": "Route Distinguisher for the Interconnect service instance. Required when redundant DCGWs are used.",
+              "type": "object",
+              "title": "Interconnect Route Distinguisher",
+              "properties": {
+                "administrator": {
+                  "description": "Administrator part of the route distinguisher. Use a 4-byte dotted quad notation (e.g. 1.2.3.4), or `Auto` keyword to use a system IP.",
+                  "type": "string",
+                  "title": "Administrator",
+                  "default": "Auto",
+                  "pattern": "^(Auto|(([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])\\.){3}([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5]))$",
+                  "x-eda-nokia-com": {
+                    "ui-order-priority": 1000,
+                    "ui-single-line-group": "RouteDistinguisher",
+                    "ui-column-span": 2,
+                    "ui-summary": "Administrator part of the route distinguisher",
+                    "ui-description": "Administrator part of the route distinguisher \u003cbr\u003e4-byte dotted quad notation (e.g. 1.2.3.4), or `Auto` keyword to use a system IP (or the first DCGW node's system IP if multiple DCGWs are selected)"
+                  }
+                },
+                "assignedNumber": {
+                  "description": "Assigned number part of the route distinguisher. Use a 2-byte integer (e.g. 12345), or `Auto` to use the corresponding EVI or pool (if specified in the assignedNumberPool).",
+                  "type": "string",
+                  "title": "Assigned Number",
+                  "default": "Auto",
+                  "pattern": "^(Auto|0|[1-9][0-9]{0,3}|[1-5][0-9]{4}|6[0-4][0-9]{3}|65[0-4][0-9]{2}|655[0-2][0-9]|6553[0-5])$",
+                  "x-eda-nokia-com": {
+                    "ui-order-priority": 2000,
+                    "ui-single-line-group": "RouteDistinguisher",
+                    "ui-column-span": 1,
+                    "ui-summary": "Assigned number part of the route distinguisher",
+                    "ui-description": "Assigned number part of the route distinguisher \u003cbr\u003e2-byte integer (e.g. 12345), or `Auto` to use the corresponding EVI or pool (if specified in the assignedNumberPool)."
+                  }
+                },
+                "assignedNumberPool": {
+                  "description": "Reference to a pool to use for the Assigned Number allocation. Takes precedence over assignedNumber.",
+                  "type": "string",
+                  "title": "RD Pool",
+                  "minLength": 1,
+                  "x-eda-nokia-com": {
+                    "ui-auto-completes": [
+                      {
+                        "condition": "true",
+                        "type": "gvr",
+                        "group": "core.eda.nokia.com",
+                        "resource": "indexallocationpools"
+                      }
+                    ],
+                    "ui-order-priority": 4000,
+                    "ui-single-line-group": "RouteDistinguisher",
+                    "ui-column-span": 2
+                  }
+                }
+              },
+              "x-eda-nokia-com": {
+                "ui-presence-default": true,
+                "ui-order-priority": 5000,
+                "ui-column-span": 2
+              }
+            },
+            "vxlan": {
+              "description": "VXLAN encapsulation options. Only applicable if VXLAN encapsulation is used.",
+              "type": "object",
+              "title": "VXLAN Options",
+              "properties": {
+                "tunnelIndexPool": {
+                  "description": "Reference to tunnel index allocation pool.",
+                  "type": "string",
+                  "title": "Tunnel Index Pool",
+                  "default": "tunnel-index-pool",
+                  "x-eda-nokia-com": {
+                    "ui-auto-completes": [
+                      {
+                        "condition": "true",
+                        "type": "gvr",
+                        "group": "core.eda.nokia.com",
+                        "resource": "indexallocationpools"
+                      }
+                    ],
+                    "ui-order-priority": 8000,
+                    "ui-column-span": 2
+                  }
+                },
+                "vni": {
+                  "description": "VNI for the service instance.",
+                  "type": "integer",
+                  "format": "int32",
+                  "title": "VNI",
+                  "maximum": 16777215,
+                  "minimum": 1,
+                  "x-eda-nokia-com": {
+                    "ui-order-priority": 5000,
+                    "ui-column-span": 2
+                  }
+                }
+              },
+              "x-eda-nokia-com": {
+                "ui-order-priority": 9000
+              }
+            }
+          },
+          "x-eda-nokia-com": {
+            "ui-order-priority": 4000,
+            "ui-column-span": 2
+          }
+        },
+        "nodeSelectors": {
+          "description": "Label selector to select nodes on which to configure the BridgeDomainInterconnect.",
+          "type": "array",
+          "format": "labelselector",
+          "title": "Node Selector",
+          "items": {
+            "type": "string"
+          },
+          "x-eda-nokia-com": {
+            "ui-auto-completes": [
+              {
+                "condition": "true",
+                "type": "labelselector",
+                "group": "core.eda.nokia.com",
+                "kind": "TopoNode"
+              }
+            ],
+            "ui-order-priority": 1000,
+            "ui-single-line-group": "Nodes",
+            "ui-column-span": 2
+          }
+        },
+        "nodes": {
+          "description": "List of nodes (gateways) on which to configure the BridgeDomainInterconnect.",
+          "type": "array",
+          "title": "Nodes",
+          "items": {
+            "type": "string"
+          },
+          "x-eda-nokia-com": {
+            "ui-auto-completes": [
+              {
+                "condition": "true",
+                "type": "gvr",
+                "group": "core.eda.nokia.com",
+                "resource": "toponodes"
+              }
+            ],
+            "ui-order-priority": 1000,
+            "ui-single-line-group": "Nodes",
+            "ui-column-span": 2
+          }
+        },
+        "primaryBGPInstance": {
+          "description": "Additional BGP Service Instance parameters related to the primary BGP service Instance. Required when redundant DCGWs are used.",
+          "type": "object",
+          "title": "Primary BGP service Instance",
+          "required": [
+            "routeDistinguisher"
+          ],
+          "properties": {
+            "routeDistinguisher": {
+              "description": "Route Distinguisher for the service instance. Required when redundant DCGWs are used.",
+              "type": "object",
+              "title": "Route Distinguisher",
+              "properties": {
+                "administrator": {
+                  "description": "Administrator part of the route distinguisher. Use a 4-byte dotted quad notation (e.g. 1.2.3.4), or `Auto` keyword to use a system IP.",
+                  "type": "string",
+                  "title": "Administrator",
+                  "default": "Auto",
+                  "pattern": "^(Auto|(([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])\\.){3}([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5]))$",
+                  "x-eda-nokia-com": {
+                    "ui-order-priority": 1000,
+                    "ui-single-line-group": "RouteDistinguisher",
+                    "ui-column-span": 2,
+                    "ui-summary": "Administrator part of the route distinguisher",
+                    "ui-description": "Administrator part of the route distinguisher \u003cbr\u003e4-byte dotted quad notation (e.g. 1.2.3.4), or `Auto` keyword to use a system IP (or the first DCGW node's system IP if multiple DCGWs are selected)"
+                  }
+                },
+                "assignedNumber": {
+                  "description": "Assigned number part of the route distinguisher. Use a 2-byte integer (e.g. 12345), or `Auto` to use the corresponding EVI or pool (if specified in the assignedNumberPool).",
+                  "type": "string",
+                  "title": "Assigned Number",
+                  "default": "Auto",
+                  "pattern": "^(Auto|0|[1-9][0-9]{0,3}|[1-5][0-9]{4}|6[0-4][0-9]{3}|65[0-4][0-9]{2}|655[0-2][0-9]|6553[0-5])$",
+                  "x-eda-nokia-com": {
+                    "ui-order-priority": 2000,
+                    "ui-single-line-group": "RouteDistinguisher",
+                    "ui-column-span": 1,
+                    "ui-summary": "Assigned number part of the route distinguisher",
+                    "ui-description": "Assigned number part of the route distinguisher \u003cbr\u003e2-byte integer (e.g. 12345), or `Auto` to use the corresponding EVI or pool (if specified in the assignedNumberPool)."
+                  }
+                },
+                "assignedNumberPool": {
+                  "description": "Reference to a pool to use for the Assigned Number allocation. Takes precedence over assignedNumber.",
+                  "type": "string",
+                  "title": "RD Pool",
+                  "minLength": 1,
+                  "x-eda-nokia-com": {
+                    "ui-auto-completes": [
+                      {
+                        "condition": "true",
+                        "type": "gvr",
+                        "group": "core.eda.nokia.com",
+                        "resource": "indexallocationpools"
+                      }
+                    ],
+                    "ui-order-priority": 4000,
+                    "ui-single-line-group": "RouteDistinguisher",
+                    "ui-column-span": 2
+                  }
+                }
+              },
+              "x-eda-nokia-com": {
+                "ui-order-priority": 3000,
+                "ui-column-span": 2
+              }
+            }
+          },
+          "x-eda-nokia-com": {
+            "ui-presence-default": true,
+            "ui-order-priority": 3000,
+            "ui-column-span": 2
+          }
+        }
+      },
+      "x-eda-nokia-com": {
+        "ui-order-priority": 30
+      }
+    },
+    "status": {
+      "description": "BridgeDomainInterconnectStatus defines the observed state of BridgeDomainInterconnect",
+      "type": "object",
+      "title": "Status",
+      "properties": {
+        "health": {
+          "description": "Indicates the health score of the BridgeDomainInterconnect.",
+          "type": "integer",
+          "format": "int32",
+          "title": "Health Score",
+          "maximum": 100,
+          "x-eda-nokia-com": {
+            "ui-visible-if": "false"
+          }
+        },
+        "healthScoreReason": {
+          "description": "Explains the reason for the health score.",
+          "type": "string",
+          "title": "Health Score Reason",
+          "x-eda-nokia-com": {
+            "ui-visible-if": "false"
+          }
+        },
+        "lastChangeTime": {
+          "description": "Timestamp of the last state change.",
+          "type": "string",
+          "format": "date-time",
+          "title": "Last Change"
+        },
+        "nodes": {
+          "description": "List of nodes on which the BridgeDomainInterconnect is deployed.",
+          "type": "array",
+          "title": "Nodes",
+          "items": {
+            "type": "string"
+          }
+        },
+        "operationalState": {
+          "description": "Operational state of the BridgeDomainInterconnect.",
+          "type": "string",
+          "title": "Operational State",
+          "enum": [
+            "Up",
+            "Down",
+            "Degraded",
+            "Unknown"
+          ],
+          "x-eda-nokia-com": {
+            "ui-render": [
+              {
+                "condition": "field===\"Up\"",
+                "color": "kpi_success",
+                "icon": "ArrowUpCircle"
+              },
+              {
+                "condition": "field===\"Degraded\"",
+                "color": "kpi_major",
+                "icon": "AlarmCircle"
+              },
+              {
+                "condition": "field===\"Down\"",
+                "color": "kpi_critical",
+                "icon": "ArrowDownCircle"
+              },
+              {
+                "condition": "field===\"Unknown\"",
+                "color": "kpi_warning",
+                "icon": "RemoveCircle"
+              }
+            ]
+          }
+        }
+      },
+      "readOnly": true,
+      "x-eda-nokia-com": {
+        "ui-order-priority": 20
+      }
+    }
+  }
+}

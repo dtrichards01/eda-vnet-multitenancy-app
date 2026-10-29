@@ -1,0 +1,165 @@
+{
+  "uuid": "34f9b26a-7e2b-4a87-8f58-2b1c38b9c291",
+  "name": "VLAN",
+  "version": "1.0.1",
+  "displayName": "VLAN List",
+  "description": "This is a summary of the state of the VLANs",
+  "showNavigationToolbar": true,
+  "lastChanged": "2024-10-28T14:15:09Z",
+  "screens": [
+    {
+      "name": "Summary",
+      "uuid": "3ac540d8-b3e2-4b9e-bc4d-9c64e2e55fb9",
+      "screenType": "dashboard",
+      "partOfNav": true,
+      "startScreen": true,
+      "type": "screen",
+      "url": "Dashboard-0",
+      "components": [
+        {
+          "uuid": "ff6e46fa-b634-4a99-bdfb-a4ffafe23220",
+          "name": "",
+          "type": "flexRow",
+          "flexDirection": "row",
+          "renderDragging": true,
+          "toBeRemoved": false,
+          "selected": false,
+          "components": [
+            {
+              "id": "dashletCount",
+              "uuid": "bbad3451-9fc5-4b2b-8611-51a5a26e3e1f",
+              "name": "",
+              "type": "dashletCount",
+              "title": "VLANs",
+              "subtitle": "Count of VLAN by operational state",
+              "width": 800,
+              "height": 200,
+              "renderDragging": true,
+              "toBeRemoved": false,
+              "selected": false,
+              "buildMode": true,
+              "componentConfiguration": {
+                "apiConfiguration": {
+                  "api": ".namespace.resources.cr.services_eda_nokia_com.v2.vlan",
+                  "queryType": "eql",
+                  "requestType": "get"
+                },
+                "additionalConfiguration": {
+                  "children": [
+                    {
+                      "label": "Up",
+                      "color": "green",
+                      "criteria": "equal",
+                      "value": "Up",
+                      "field": "status.operationalState"
+                    },
+                    {
+                      "label": "Down",
+                      "color": "red",
+                      "criteria": "equal",
+                      "value": "Down",
+                      "field": "status.operationalState"
+                    },
+                    {
+                      "label": "Degraded",
+                      "color": "orange",
+                      "criteria": "equal",
+                      "value": "Degraded",
+                      "field": "status.operationalState"
+                    }
+                  ]
+                }
+              },
+              "showTotal": true,
+              "showPercentage": true,
+              "navQuery": ".namespace.resources.cr.services_eda_nokia_com.v2.vlan",
+              "navTarget": "/ui/main/queryapi",
+              "parentFlexType": "column",
+              "fillWidth": true
+            },
+            {
+              "id": "dashletCount",
+              "uuid": "bb0b84b6-544a-45d4-baf4-7f79c0f7e05f",
+              "name": "",
+              "type": "dashletCount",
+              "title": "Sub Interfaces",
+              "subtitle": "Total sub interfaces across all VLANs",
+              "width": 400,
+              "height": 200,
+              "renderDragging": true,
+              "toBeRemoved": false,
+              "selected": true,
+              "buildMode": true,
+              "componentConfiguration": {
+                "apiConfiguration": {
+                  "api": ".namespace.resources.cr.services_eda_nokia_com.v2.vlan fields [ sum(status.numSubInterfaces) as \"Total Sub Interfaces\", sum(status.numSubInterfacesOperDown) as \"Total Sub Interfaces Down\" ]",
+                  "queryType": "eql",
+                  "requestType": "get"
+                },
+                "additionalConfiguration": {
+                  "children": [
+                    {
+                      "label": "Total",
+                      "color": "grey",
+                      "criteria": "",
+                      "value": "",
+                      "field": "Total Sub Interfaces"
+                    },
+                    {
+                      "label": "Down",
+                      "color": "red",
+                      "criteria": "",
+                      "value": "",
+                      "field": "Total Sub Interfaces Down"
+                    }
+                  ]
+                }
+              },
+              "showPercentage": true,
+              "navQuery": ".namespace.resources.cr.services_eda_nokia_com.v2.vlan fields [ sum(status.numSubInterfaces) as \"Total Sub Interfaces\", sum(status.numSubInterfacesOperDown) as \"Total Sub Interfaces Down\" ]",
+              "navTarget": "/ui/main/queryapi",
+              "parentFlexType": "row",
+              "fillWidth": false
+            }
+          ]
+        },
+        {
+          "uuid": "c28af27f-86b0-4317-aa1a-1d2ef6bce9a6",
+          "name": "",
+          "type": "flexRow",
+          "flexDirection": "row",
+          "renderDragging": true,
+          "toBeRemoved": false,
+          "components": [
+            {
+              "id": "dashletDataView",
+              "uuid": "f18ebec2-4d4b-41d2-ace9-15824e5bcd8d",
+              "name": "",
+              "type": "dashletDataView",
+              "title": "VLANs Ranked By Most Down Sub Interfaces",
+              "subtitle": "Ranking of VLANs by most down sub interfaces",
+              "width": 800,
+              "height": 400,
+              "renderDragging": true,
+              "toBeRemoved": false,
+              "selected": false,
+              "buildMode": true,
+              "componentConfiguration": {
+                "apiConfiguration": {
+                  "api": ".namespace.resources.cr.services_eda_nokia_com.v2.vlan fields [ name as \"Name\", status.operationalState as \"Operational State\", status.numSubInterfaces as \"Total Sub Interfaces\", status.numSubInterfacesOperDown as \"Total Sub Interfaces Down\" ] order by [ status.numSubInterfacesOperDown descending ]",
+                  "queryType": "eql",
+                  "requestType": "get"
+                }
+              },
+              "navQuery": ".namespace.resources.cr.services_eda_nokia_com.v2.vlan fields [ name as \"Name\", status.operationalState as \"Operational State\", status.numSubInterfaces as \"Total Sub Interfaces\", status.numSubInterfacesOperDown as \"Total Sub Interfaces Down\" ] order by [ status.numSubInterfacesOperDown descending ]",
+              "navTarget": "/ui/main/queryapi",
+              "parentFlexType": "column",
+              "fillWidth": true
+            }
+          ],
+          "selected": false
+        }
+      ]
+    }
+  ]
+}

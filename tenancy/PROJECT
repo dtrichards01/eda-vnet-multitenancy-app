@@ -1,0 +1,5 @@
+builderVersion: v26.8.1
+domain: dtrichards01.github.io
+name: tenancy
+registry: ghcr.io
+vendor: dtrichards01

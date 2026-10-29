@@ -1,0 +1,408 @@
+{
+  "uuid": "2df83d78-94e6-4973-8092-d51f13fb6ef0",
+  "name": "Router",
+  "version": "1.0.2",
+  "displayName": "Router List",
+  "showNavigationToolbar": true,
+  "lastChanged": "Wed, 02 Apr 2025 21:44:41 GMT",
+  "screens": [
+    {
+      "name": "Summary",
+      "uuid": "766e2ddc-d8e0-4934-a8ed-00218b3311be",
+      "screenType": "dashboard",
+      "partOfNav": true,
+      "startScreen": true,
+      "type": "screen",
+      "url": "Dashboard-0",
+      "components": [
+        {
+          "uuid": "f34ed9d6-844e-4dfa-92d1-d7f8e4e45771",
+          "name": "",
+          "type": "flexRow",
+          "flexDirection": "row",
+          "components": [
+            {
+              "id": "dashletCount",
+              "uuid": "bd5c45cc-dcf6-4590-bab7-846eee9514c1",
+              "name": "",
+              "type": "dashletCount",
+              "title": "Routers",
+              "subtitle": "Count of Routers by operational state",
+              "width": 800,
+              "height": 200,
+              "componentConfiguration": {
+                "apiConfiguration": {
+                  "api": ".namespace.resources.cr.services_eda_nokia_com.v2.router",
+                  "queryType": "eql",
+                  "requestType": "get"
+                },
+                "additionalConfiguration": {
+                  "children": [
+                    {
+                      "label": "Up",
+                      "color": "green",
+                      "criteria": "equal",
+                      "value": "Up",
+                      "field": "status.operationalState",
+                      "type": "string"
+                    },
+                    {
+                      "label": "Down",
+                      "color": "red",
+                      "criteria": "equal",
+                      "value": "Down",
+                      "field": "status.operationalState",
+                      "type": "string"
+                    },
+                    {
+                      "label": "Degraded",
+                      "color": "orange",
+                      "criteria": "equal",
+                      "value": "Degraded",
+                      "field": "status.operationalState",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "showTotal": true,
+              "showPercentage": true,
+              "navQuery": ".namespace.resources.cr.services_eda_nokia_com.v2.router",
+              "navTarget": "/ui/main/queryapi",
+              "parentFlexType": "row",
+              "fillWidth": true
+            }
+          ]
+        },
+        {
+          "uuid": "43d0ed9d-4f15-43e4-ab12-74f32b2bfd61",
+          "name": "",
+          "type": "flexRow",
+          "flexDirection": "row",
+          "components": [
+            {
+              "id": "dashletDataView",
+              "uuid": "09ac4d4c-9e16-44de-b41e-31f0dbe467dd",
+              "name": "",
+              "type": "dashletDataView",
+              "title": "Router Deployment Distribution",
+              "subtitle": "Top Routers ranked by Node deployment count",
+              "width": 800,
+              "height": 400,
+              "componentConfiguration": {
+                "apiConfiguration": {
+                  "api": ".namespace.resources.cr.services_eda_nokia_com.v2.router fields [ name as \"Name\", status.numNodes as \"Deployed Node Count\", status.operationalState as \"Operational State\" ] order by [ status.numNodes descending ] ",
+                  "queryType": "eql",
+                  "requestType": "get"
+                }
+              },
+              "navQuery": ".namespace.resources.cr.services_eda_nokia_com.v2.router fields [ name as \"Name\", status.numNodes as \"Deployed Node Count\", status.operationalState as \"Operational State\" ] order by [ status.numNodes descending ] ",
+              "navTarget": "/ui/main/queryapi",
+              "parentFlexType": "row",
+              "fillWidth": true
+            }
+          ]
+        },
+        {
+          "uuid": "18aae77b-f8f0-4764-867a-4410518e388d",
+          "name": "",
+          "type": "flexRow",
+          "flexDirection": "row",
+          "components": [
+            {
+              "id": "dashletCount",
+              "uuid": "1986a0e2-3c30-40e3-9c34-c3fffda87511",
+              "name": "",
+              "type": "dashletCount",
+              "title": "IRB Interfaces",
+              "subtitle": "Count of IRB interfaces by operational state across all routers",
+              "width": 400,
+              "height": 200,
+              "componentConfiguration": {
+                "apiConfiguration": {
+                  "api": ".namespace.apps.router.status fields [ sum(numIRBInterfaces) as \"Total IRB Interfaces\", sum(numIRBInterfacesOperDown) as \"IRB Interfaces Operationally Down\" ]",
+                  "queryType": "eql",
+                  "requestType": "get"
+                },
+                "additionalConfiguration": {
+                  "children": [
+                    {
+                      "label": "Total",
+                      "color": "grey",
+                      "criteria": "",
+                      "value": "",
+                      "field": "Total IRB Interfaces",
+                      "type": "string"
+                    },
+                    {
+                      "label": "Down",
+                      "color": "red",
+                      "criteria": "",
+                      "value": "",
+                      "field": "IRB Interfaces Operationally Down",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "showTotal": false,
+              "navQuery": ".namespace.apps.router.status fields [ sum(numIRBInterfaces) as \"Total IRB Interfaces\", sum(numIRBInterfacesOperDown) as \"IRB Interfaces Operationally Down\" ]",
+              "navTarget": "/ui/main/queryapi",
+              "parentFlexType": "row"
+            },
+            {
+              "id": "dashletCount",
+              "uuid": "d7c967fc-f6f7-487d-af1f-39404b01108c",
+              "name": "",
+              "type": "dashletCount",
+              "title": "IRB Interface Alarms",
+              "subtitle": "Count active IRB Interface alarms by severity",
+              "width": 800,
+              "height": 200,
+              "navQuery": ".namespace.alarms.v1.alarm where ( cleared = \"false\" and suppressed != \"true\" and kind = \"IRBInterface\" )",
+              "navTarget": "/ui/main/queryapi",
+              "componentConfiguration": {
+                "apiConfiguration": {
+                  "api": ".namespace.alarms.v1.alarm fields [ severity ] where ( cleared = \"false\" and suppressed != \"true\" and kind = \"IRBInterface\" )",
+                  "queryType": "eql",
+                  "requestType": "get"
+                },
+                "additionalConfiguration": {
+                  "children": [
+                    {
+                      "label": "Critical",
+                      "color": "#c71e1e",
+                      "criteria": "equal",
+                      "value": "critical",
+                      "field": "severity",
+                      "type": "string"
+                    },
+                    {
+                      "label": "Major",
+                      "color": "#fc7319",
+                      "criteria": "equal",
+                      "value": "major",
+                      "field": "severity",
+                      "type": "string"
+                    },
+                    {
+                      "label": "Minor",
+                      "color": "#ffac0a",
+                      "criteria": "equal",
+                      "value": "minor",
+                      "field": "severity",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "showTotal": true,
+              "showPercentage": true,
+              "parentFlexType": "row",
+              "fillWidth": true
+            }
+          ]
+        },
+        {
+          "uuid": "9adac332-9be7-4865-8a04-be20123df0db",
+          "name": "",
+          "type": "flexRow",
+          "flexDirection": "row",
+          "components": [
+            {
+              "id": "dashletCount",
+              "uuid": "c6bfbd8c-835e-4481-aaaf-547eaebb8386",
+              "name": "",
+              "type": "dashletCount",
+              "title": "Routed Interfaces",
+              "subtitle": "Count of IRB interfaces by operational state across all routers",
+              "width": 400,
+              "height": 200,
+              "componentConfiguration": {
+                "apiConfiguration": {
+                  "api": ".namespace.apps.router.status fields [ sum(numRoutedInterfaces) as \"Total Routed Interfaces\", sum(numRoutedInterfacesOperDown) as \"Routed Interfaces Operationally Down\" ]",
+                  "queryType": "eql",
+                  "requestType": "get"
+                },
+                "additionalConfiguration": {
+                  "children": [
+                    {
+                      "label": "Total",
+                      "color": "grey",
+                      "criteria": "",
+                      "value": "",
+                      "field": "Total Routed Interfaces",
+                      "type": "string"
+                    },
+                    {
+                      "label": "Down",
+                      "color": "red",
+                      "criteria": "",
+                      "value": "",
+                      "field": "Routed Interfaces Operationally Down",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "navQuery": ".namespace.apps.router.status fields [ sum(numRoutedInterfaces) as \"Total Routed Interfaces\", sum(numRoutedInterfacesOperDown) as \"Routed Interfaces Operationally Down\" ]",
+              "navTarget": "/ui/main/queryapi",
+              "parentFlexType": "row"
+            },
+            {
+              "id": "dashletCount",
+              "uuid": "fc7389d8-31c2-4de6-ae30-2e95f9dd9832",
+              "name": "",
+              "type": "dashletCount",
+              "title": "Routed Interface Alarms",
+              "subtitle": "Count of active Routed Interface alarms by severity",
+              "width": 800,
+              "height": 200,
+              "navQuery": ".namespace.alarms.v1.alarm fields [ severity ] where ( cleared = \"false\" and suppressed != \"true\" and kind = \"RoutedInterface\" )",
+              "navTarget": "/ui/main/queryapi",
+              "componentConfiguration": {
+                "apiConfiguration": {
+                  "api": ".namespace.alarms.v1.alarm fields [ severity ] where ( cleared = \"false\" and suppressed != \"true\" and kind = \"RoutedInterface\" )",
+                  "queryType": "eql",
+                  "requestType": "get"
+                },
+                "additionalConfiguration": {
+                  "children": [
+                    {
+                      "label": "Critical",
+                      "color": "#c71e1e",
+                      "criteria": "equal",
+                      "value": "critical",
+                      "field": "severity",
+                      "type": "string"
+                    },
+                    {
+                      "label": "Major",
+                      "color": "#fc7319",
+                      "criteria": "equal",
+                      "value": "major",
+                      "field": "severity",
+                      "type": "string"
+                    },
+                    {
+                      "label": "Minor",
+                      "color": "#ffac0a",
+                      "criteria": "equal",
+                      "value": "minor",
+                      "field": "severity",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "showTotal": true,
+              "showPercentage": true,
+              "parentFlexType": "row",
+              "fillWidth": true
+            }
+          ]
+        },
+        {
+          "uuid": "9d808a01-b0ee-4c71-b1b3-d991c0e66b74",
+          "name": "",
+          "type": "flexRow",
+          "flexDirection": "row",
+          "components": [
+            {
+              "id": "dashletDataView",
+              "uuid": "2df7606e-e194-4bcb-b06a-8c8ba04d1b79",
+              "name": "",
+              "type": "dashletDataView",
+              "title": "Routers by Down IRB Interfaces",
+              "subtitle": "Ranking of Routers based on the number of IRB Interfaces in a down state",
+              "width": 800,
+              "height": 400,
+              "componentConfiguration": {
+                "apiConfiguration": {
+                  "api": ".namespace.apps.router.status fields [ .namespace.apps.router.name as \"Name\", numIRBInterfacesOperDown as \"Total Down IRB Interfaces\" ]  where ( numIRBInterfacesOperDown != 0 ) order by [ numIRBInterfacesOperDown descending ]",
+                  "queryType": "eql",
+                  "requestType": "get"
+                }
+              },
+              "navQuery": ".namespace.apps.router.status fields [ .namespace.apps.router.name as \"Name\", numIRBInterfacesOperDown as \"Total Down IRB Interfaces\" ]  where ( numIRBInterfacesOperDown != 0 ) order by [ numIRBInterfacesOperDown descending ]",
+              "navTarget": "/ui/main/queryapi",
+              "parentFlexType": "row",
+              "fillWidth": true
+            },
+            {
+              "id": "dashletDataView",
+              "uuid": "4e18e2f6-9ea7-4a64-bd70-e4bf44165581",
+              "name": "",
+              "type": "dashletDataView",
+              "width": 800,
+              "height": 400,
+              "componentConfiguration": {
+                "apiConfiguration": {
+                  "api": ".namespace.apps.router.status fields [ .namespace.apps.router.name as \"Name\", numRoutedInterfacesOperDown as \"Total Down Routed Interfaces\" ]  where ( numRoutedInterfacesOperDown != 0 ) order by [ numRoutedInterfacesOperDown descending ]",
+                  "queryType": "eql",
+                  "requestType": "get"
+                }
+              },
+              "title": "Routers by Down Routed Interfaces",
+              "subtitle": "Ranking of Routers based on the number of Routed Interfaces in a down state",
+              "navQuery": ".namespace.apps.router.status fields [ .namespace.apps.router.name as \"Name\", numRoutedInterfacesOperDown as \"Total Down Routed Interfaces\" ]  where ( numRoutedInterfacesOperDown != 0 ) order by [ numRoutedInterfacesOperDown descending ]",
+              "navTarget": "/ui/main/queryapi",
+              "parentFlexType": "row",
+              "fillWidth": true
+            }
+          ]
+        },
+        {
+          "uuid": "133e9c56-de2e-439d-b8c1-ee60c9392c59",
+          "name": "",
+          "type": "flexRow",
+          "flexDirection": "row",
+          "components": [
+            {
+              "id": "dashletDataView",
+              "uuid": "3c685674-f293-4d74-8da7-7ebe37fabaf4",
+              "name": "",
+              "type": "dashletDataView",
+              "title": "Nodes by Most Active IPv4 Unicast Routes",
+              "subtitle": "Ranking of Node by most active IPv4 unicast routes",
+              "width": 800,
+              "height": 400,
+              "componentConfiguration": {
+                "apiConfiguration": {
+                  "api": ".namespace.node.normal.services_eda_nokia_com.v2.router.statistics fields [ .namespace.name as \"Namespace\", .namespace.node.name as \"Node Name\", ipv4ActiveRoutes as \"Active Routes\", .namespace.node.normal.services_eda_nokia_com.v2.router.name as \"Router Name\" ] order by  [ ipv4ActiveRoutes descending ]",
+                  "queryType": "eql",
+                  "requestType": "get"
+                }
+              },
+              "navQuery": ".namespace.node.normal.services_eda_nokia_com.v2.router.statistics fields [ .namespace.name as \"Namespace\", .namespace.node.name as \"Node Name\", ipv4ActiveRoutes as \"Active Routes\", .namespace.node.normal.services_eda_nokia_com.v2.router.name as \"Router Name\" ] order by  [ ipv4ActiveRoutes descending ]",
+              "navTarget": "/ui/main/queryapi",
+              "parentFlexType": "row",
+              "fillWidth": true
+            },
+            {
+              "id": "dashletDataView",
+              "uuid": "5d7f5d7b-be52-46e4-b853-b49e5b51f3e7",
+              "name": "",
+              "type": "dashletDataView",
+              "width": 800,
+              "height": 400,
+              "title": "Nodes by Most Active IPv6 Unicast Routes",
+              "subtitle": "Ranking of Node by most active IPv4 unicast routes",
+              "componentConfiguration": {
+                "apiConfiguration": {
+                  "api": ".namespace.node.normal.services_eda_nokia_com.v2.router.statistics fields [ .namespace.name as \"Namespace\", .namespace.node.name as \"Node Name\", ipv6ActiveRoutes as \"Active Routes\", .namespace.node.normal.services_eda_nokia_com.v2.router.name as \"Router Name\" ] order by [ ipv6ActiveRoutes descending ]",
+                  "queryType": "eql",
+                  "requestType": "get"
+                }
+              },
+              "navQuery": ".namespace.node.normal.services_eda_nokia_com.v2.router.statistics fields [ .namespace.name as \"Namespace\", .namespace.node.name as \"Node Name\", ipv6ActiveRoutes as \"Active Routes\", .namespace.node.normal.services_eda_nokia_com.v2.router.name as \"Router Name\" ] order by [ ipv6ActiveRoutes descending ]",
+              "navTarget": "/ui/main/queryapi",
+              "parentFlexType": "row",
+              "fillWidth": true
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

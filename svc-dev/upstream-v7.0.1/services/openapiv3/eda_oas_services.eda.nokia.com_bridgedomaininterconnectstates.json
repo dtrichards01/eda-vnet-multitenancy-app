@@ -1,0 +1,111 @@
+{
+  "description": "BridgeDomainInterconnectState is the Schema for the bridgedomaininterconnectstates API",
+  "type": "object",
+  "properties": {
+    "apiVersion": {
+      "description": "APIVersion defines the versioned schema of this representation of an object.\nServers should convert recognized schemas to the latest internal value, and\nmay reject unrecognized values.\nMore info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources",
+      "type": "string"
+    },
+    "kind": {
+      "description": "Kind is a string value representing the REST resource this object represents.\nServers may infer this from the endpoint the client submits requests to.\nCannot be updated.\nIn CamelCase.\nMore info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds",
+      "type": "string"
+    },
+    "metadata": {
+      "type": "object"
+    },
+    "spec": {
+      "description": "BridgeDomainInterconnectStateSpec defines the desired state of BridgeDomainInterconnectState",
+      "type": "object",
+      "title": "Specification",
+      "required": [
+        "bridgeDomainRef"
+      ],
+      "properties": {
+        "bridgeDomainRef": {
+          "description": "Reference to the BridgeDomain instance to interconnect.",
+          "type": "object",
+          "required": [
+            "name"
+          ],
+          "properties": {
+            "name": {
+              "description": "Name of the BridgeDomain instance.",
+              "type": "string",
+              "title": "Bridge Domain Name",
+              "x-eda-nokia-com": {
+                "ui-auto-completes": [
+                  {
+                    "condition": "!isSet(\"self.namespace\")",
+                    "type": "gvk",
+                    "group": "services.eda.nokia.com",
+                    "kind": "BridgeDomain"
+                  },
+                  {
+                    "condition": "isSet(\"self.namespace\")",
+                    "type": "gvk",
+                    "group": "services.eda.nokia.com",
+                    "kind": "BridgeDomain",
+                    "namespace-expression": "self.namespace"
+                  }
+                ],
+                "ui-order-priority": 1000,
+                "ui-single-line-group": "BridgeDomain",
+                "ui-column-span": 2
+              }
+            },
+            "namespace": {
+              "description": "Namespace of the BridgeDomain instance, if different from the referencing BridgeDomainInterconnect namespace.",
+              "type": "string",
+              "title": "Bridge Domain Namespace",
+              "x-eda-nokia-com": {
+                "ui-auto-completes": [
+                  {
+                    "condition": "true",
+                    "type": "namespace"
+                  }
+                ],
+                "ui-order-priority": 1100,
+                "ui-single-line-group": "BridgeDomain",
+                "ui-column-span": 2
+              }
+            }
+          }
+        },
+        "nodes": {
+          "description": "Nodes is the list of nodes in the interconnect state.",
+          "type": "array",
+          "items": {
+            "description": "BridgeDomainInterconnectStateNode represents a node in the interconnect state.",
+            "type": "object",
+            "required": [
+              "name",
+              "operatingSystem"
+            ],
+            "properties": {
+              "name": {
+                "description": "Name is the name of the node.",
+                "type": "string"
+              },
+              "operatingSystem": {
+                "description": "OperatingSystem is the operating system of the node.",
+                "type": "string"
+              }
+            }
+          }
+        }
+      },
+      "x-eda-nokia-com": {
+        "ui-order-priority": 30
+      }
+    },
+    "status": {
+      "description": "BridgeDomainInterconnectStateStatus defines the observed state of BridgeDomainInterconnectState",
+      "type": "object",
+      "title": "Status",
+      "readOnly": true,
+      "x-eda-nokia-com": {
+        "ui-order-priority": 20
+      }
+    }
+  }
+}

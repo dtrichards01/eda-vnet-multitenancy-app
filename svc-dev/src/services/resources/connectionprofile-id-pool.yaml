@@ -1,0 +1,10 @@
+apiVersion: core.eda.nokia.com/v1
+kind: IndexAllocationPool
+metadata:
+  name: connection-profile-id-pool
+  labels:
+    eda.nokia.com/bootstrap: 'true'
+spec:
+  segments:
+  - size: 8000
+    start: 1

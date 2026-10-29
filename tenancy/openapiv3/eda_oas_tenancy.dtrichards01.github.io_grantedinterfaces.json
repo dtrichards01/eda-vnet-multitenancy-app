@@ -1,0 +1,72 @@
+{
+  "type": "object",
+  "title": "Granted Interface",
+  "properties": {
+    "apiVersion": {
+      "type": "string"
+    },
+    "kind": {
+      "type": "string"
+    },
+    "metadata": {
+      "type": "object"
+    },
+    "spec": {
+      "type": "object",
+      "title": "Specification",
+      "description": "A Platform Interface granted to this tenant namespace. Written by the Service Tenancy app; read-only for tenants.",
+      "properties": {
+        "interface": {
+          "type": "string",
+          "title": "Interface",
+          "description": "Interface name to use in a BridgeInterface."
+        },
+        "interfaceNamespace": {
+          "type": "string",
+          "title": "Interface Namespace",
+          "description": "Value to set as interfaceNamespace in a BridgeInterface."
+        },
+        "node": {
+          "type": "string",
+          "title": "Node"
+        },
+        "port": {
+          "type": "string",
+          "title": "Port"
+        },
+        "description": {
+          "type": "string",
+          "title": "Description"
+        },
+        "untagged": {
+          "type": "boolean",
+          "title": "Untagged Allowed"
+        },
+        "vlans": {
+          "type": "string",
+          "title": "Allowed VLANs"
+        },
+        "tenant": {
+          "type": "string",
+          "title": "Granted By Tenant"
+        }
+      }
+    },
+    "status": {
+      "type": "object",
+      "title": "Status",
+      "readOnly": true
+    }
+  },
+  "x-eda-nokia-com": {
+    "ui-default-columns": [
+      ".metadata.name",
+      ".metadata.namespace",
+      ".spec.interface",
+      ".spec.node",
+      ".spec.port",
+      ".spec.untagged",
+      ".spec.vlans"
+    ]
+  }
+}

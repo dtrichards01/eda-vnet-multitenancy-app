@@ -1,0 +1,1237 @@
+{
+  "description": "RoutedInterface is the Schema for the routedinterfaces API",
+  "type": "object",
+  "properties": {
+    "apiVersion": {
+      "description": "APIVersion defines the versioned schema of this representation of an object.\nServers should convert recognized schemas to the latest internal value, and\nmay reject unrecognized values.\nMore info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources",
+      "type": "string"
+    },
+    "kind": {
+      "description": "Kind is a string value representing the REST resource this object represents.\nServers may infer this from the endpoint the client submits requests to.\nCannot be updated.\nIn CamelCase.\nMore info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds",
+      "type": "string"
+    },
+    "metadata": {
+      "type": "object"
+    },
+    "spec": {
+      "description": "The RoutedInterface enables the configuration and management of Layer 3 interfaces for routing traffic between different networks. This resource allows for specifying an underlying Interface and Router, configuring VLAN IDs, and setting the IP MTU. It also supports the learning of unsolicited ARPs, defining both IPv4 and IPv6 addresses, and enabling unnumbered interfaces. Advanced features such as BFD configuration, Proxy ARP/ND, and ARP timeout settings are included to ensure robust and efficient routing.",
+      "type": "object",
+      "title": "Specification",
+      "required": [
+        "interface",
+        "router"
+      ],
+      "properties": {
+        "bfd": {
+          "description": "Enables BFD on the RoutedInterface.",
+          "type": "object",
+          "title": "BFD Configuration",
+          "required": [
+            "enabled"
+          ],
+          "properties": {
+            "desiredMinTransmitIntMs": {
+              "description": "The minimum interval in milliseconds between transmission of BFD control packets.",
+              "type": "integer",
+              "format": "int32",
+              "title": "Transmit Interval",
+              "default": 1000,
+              "maximum": 100000,
+              "minimum": 10,
+              "x-eda-nokia-com": {
+                "ui-category": "BFD",
+                "ui-visible-if": "self.enabled === true",
+                "ui-order-priority": 400,
+                "ui-single-line-group": "TransmitReceiveInterval",
+                "ui-column-span": 1
+              }
+            },
+            "detectionMultiplier": {
+              "description": "The number of packets that must be missed to declare this session as down.",
+              "type": "integer",
+              "format": "int32",
+              "title": "Multiplier",
+              "default": 3,
+              "maximum": 20,
+              "minimum": 3,
+              "x-eda-nokia-com": {
+                "ui-category": "BFD",
+                "ui-visible-if": "self.enabled === true",
+                "ui-order-priority": 400,
+                "ui-single-line-group": "MultiplierMinEcho",
+                "ui-column-span": 1
+              }
+            },
+            "enabled": {
+              "description": "Enables Biforward Detection.",
+              "type": "boolean",
+              "title": "Enabled",
+              "default": false,
+              "x-eda-nokia-com": {
+                "ui-category": "BFD",
+                "ui-render": [
+                  {
+                    "condition": "field===true",
+                    "color": "kpi_info",
+                    "icon": "ToggleOn",
+                    "text": "True"
+                  },
+                  {
+                    "condition": "field===false",
+                    "color": "kpi_disabled",
+                    "icon": "ToggleOff",
+                    "text": "False"
+                  }
+                ],
+                "ui-order-priority": 300,
+                "ui-column-span": 1
+              }
+            },
+            "requiredMinEchoReceiveIntMs": {
+              "description": "The minimum interval between echo packets the local node can receive.",
+              "type": "integer",
+              "format": "int32",
+              "title": "Minimum Echo Receive Interval",
+              "default": 0,
+              "maximum": 100000,
+              "minimum": 0,
+              "x-eda-nokia-com": {
+                "ui-category": "BFD",
+                "ui-visible-if": "self.enabled === true",
+                "ui-order-priority": 400,
+                "ui-single-line-group": "MultiplierMinEcho",
+                "ui-column-span": 1
+              }
+            },
+            "requiredMinReceiveIntMs": {
+              "description": "The minimum interval in milliseconds between received BFD control packets that this system should support.",
+              "type": "integer",
+              "format": "int32",
+              "title": "Receive Interval",
+              "default": 1000,
+              "maximum": 100000,
+              "minimum": 10,
+              "x-eda-nokia-com": {
+                "ui-category": "BFD",
+                "ui-visible-if": "self.enabled === true",
+                "ui-order-priority": 400,
+                "ui-single-line-group": "TransmitReceiveInterval",
+                "ui-column-span": 1
+              }
+            },
+            "ttl": {
+              "description": "Sets custom IP TTL or Hop Limit for multi-hop BFD sessions packets. Not applicable to single-hop BFD sessions.",
+              "type": "integer",
+              "format": "int32",
+              "title": "IP TTL/Hop Limit",
+              "maximum": 255,
+              "minimum": 2,
+              "x-eda-nokia-com": {
+                "ui-visible-if": "self.enabled === true",
+                "ui-order-priority": 9000,
+                "ui-column-span": 1
+              }
+            }
+          },
+          "x-eda-nokia-com": {
+            "ui-order-priority": 700
+          }
+        },
+        "description": {
+          "description": "The description of the RoutedInterface.",
+          "type": "string",
+          "title": "Description",
+          "x-eda-nokia-com": {
+            "ui-order-priority": 75,
+            "ui-single-line-group": "Description",
+            "ui-column-span": 4
+          }
+        },
+        "egress": {
+          "description": "Manages actions on traffic at Egress.",
+          "type": "object",
+          "title": "Egress Actions",
+          "properties": {
+            "filters": {
+              "description": "List of Filter references to use at egress.",
+              "type": "array",
+              "title": "Filters",
+              "items": {
+                "type": "string"
+              },
+              "x-eda-nokia-com": {
+                "ui-auto-completes": [
+                  {
+                    "condition": "true",
+                    "type": "gvr",
+                    "group": "filters.eda.nokia.com",
+                    "resource": "filters"
+                  }
+                ],
+                "ui-order-priority": 300
+              }
+            },
+            "qosPolicies": {
+              "description": "List of QoS Egress policy references to use at egress.",
+              "type": "array",
+              "title": "QoS Egress Policy",
+              "items": {
+                "type": "string"
+              },
+              "x-eda-nokia-com": {
+                "ui-auto-completes": [
+                  {
+                    "condition": "true",
+                    "type": "gvr",
+                    "group": "qos.eda.nokia.com",
+                    "resource": "egresspolicys"
+                  }
+                ],
+                "ui-order-priority": 400,
+                "ui-single-line-group": "QoS Policy",
+                "ui-column-span": 2
+              }
+            }
+          },
+          "x-eda-nokia-com": {
+            "ui-order-priority": 900,
+            "ui-column-span": 4
+          }
+        },
+        "hostRoutePopulate": {
+          "description": "Configures host route population based on ARP/ND entries.",
+          "type": "object",
+          "title": "Host Routes",
+          "properties": {
+            "dynamic": {
+              "description": "Create host routes out of dynamic ARP/ND entries.",
+              "type": "object",
+              "title": "Dynamic",
+              "required": [
+                "populate"
+              ],
+              "properties": {
+                "datapathProgramming": {
+                  "description": "Enable datapath programming for host routes.",
+                  "type": "boolean",
+                  "title": "Datapath Programming",
+                  "x-eda-nokia-com": {
+                    "ui-visible-if": "self.populate === true",
+                    "ui-render": [
+                      {
+                        "condition": "field===true",
+                        "color": "kpi_info",
+                        "icon": "ToggleOn",
+                        "text": "True"
+                      },
+                      {
+                        "condition": "field===false",
+                        "color": "kpi_disabled",
+                        "icon": "ToggleOff",
+                        "text": "False"
+                      }
+                    ],
+                    "ui-order-priority": 2000,
+                    "ui-column-span": 2
+                  }
+                },
+                "populate": {
+                  "description": "Enable population of host routes based on ARP/ND entries.",
+                  "type": "boolean",
+                  "title": "Populate",
+                  "default": false,
+                  "x-eda-nokia-com": {
+                    "ui-render": [
+                      {
+                        "condition": "field===true",
+                        "color": "kpi_info",
+                        "icon": "ToggleOn",
+                        "text": "True"
+                      },
+                      {
+                        "condition": "field===false",
+                        "color": "kpi_disabled",
+                        "icon": "ToggleOff",
+                        "text": "False"
+                      }
+                    ],
+                    "ui-order-priority": 1000,
+                    "ui-column-span": 2
+                  }
+                }
+              },
+              "x-eda-nokia-com": {
+                "ui-order-priority": 1000,
+                "ui-column-span": 2
+              }
+            },
+            "evpn": {
+              "description": "Create host routes out of EVPN learned ARP/ND entries.",
+              "type": "object",
+              "title": "EVPN Learned",
+              "required": [
+                "populate"
+              ],
+              "properties": {
+                "datapathProgramming": {
+                  "description": "Enable datapath programming for host routes.",
+                  "type": "boolean",
+                  "title": "Datapath Programming",
+                  "x-eda-nokia-com": {
+                    "ui-visible-if": "self.populate === true",
+                    "ui-render": [
+                      {
+                        "condition": "field===true",
+                        "color": "kpi_info",
+                        "icon": "ToggleOn",
+                        "text": "True"
+                      },
+                      {
+                        "condition": "field===false",
+                        "color": "kpi_disabled",
+                        "icon": "ToggleOff",
+                        "text": "False"
+                      }
+                    ],
+                    "ui-order-priority": 2000,
+                    "ui-column-span": 2
+                  }
+                },
+                "populate": {
+                  "description": "Enable population of host routes based on ARP/ND entries.",
+                  "type": "boolean",
+                  "title": "Populate",
+                  "default": false,
+                  "x-eda-nokia-com": {
+                    "ui-render": [
+                      {
+                        "condition": "field===true",
+                        "color": "kpi_info",
+                        "icon": "ToggleOn",
+                        "text": "True"
+                      },
+                      {
+                        "condition": "field===false",
+                        "color": "kpi_disabled",
+                        "icon": "ToggleOff",
+                        "text": "False"
+                      }
+                    ],
+                    "ui-order-priority": 1000,
+                    "ui-column-span": 2
+                  }
+                }
+              },
+              "x-eda-nokia-com": {
+                "ui-order-priority": 2000,
+                "ui-column-span": 2
+              }
+            },
+            "static": {
+              "description": "Create host routes out of static ARP/ND entries.",
+              "type": "object",
+              "title": "Static",
+              "required": [
+                "populate"
+              ],
+              "properties": {
+                "datapathProgramming": {
+                  "description": "Enable datapath programming for host routes.",
+                  "type": "boolean",
+                  "title": "Datapath Programming",
+                  "x-eda-nokia-com": {
+                    "ui-visible-if": "self.populate === true",
+                    "ui-render": [
+                      {
+                        "condition": "field===true",
+                        "color": "kpi_info",
+                        "icon": "ToggleOn",
+                        "text": "True"
+                      },
+                      {
+                        "condition": "field===false",
+                        "color": "kpi_disabled",
+                        "icon": "ToggleOff",
+                        "text": "False"
+                      }
+                    ],
+                    "ui-order-priority": 2000,
+                    "ui-column-span": 2
+                  }
+                },
+                "populate": {
+                  "description": "Enable population of host routes based on ARP/ND entries.",
+                  "type": "boolean",
+                  "title": "Populate",
+                  "default": false,
+                  "x-eda-nokia-com": {
+                    "ui-render": [
+                      {
+                        "condition": "field===true",
+                        "color": "kpi_info",
+                        "icon": "ToggleOn",
+                        "text": "True"
+                      },
+                      {
+                        "condition": "field===false",
+                        "color": "kpi_disabled",
+                        "icon": "ToggleOff",
+                        "text": "False"
+                      }
+                    ],
+                    "ui-order-priority": 1000,
+                    "ui-column-span": 2
+                  }
+                }
+              },
+              "x-eda-nokia-com": {
+                "ui-order-priority": 3000,
+                "ui-column-span": 2
+              }
+            }
+          },
+          "x-eda-nokia-com": {
+            "ui-order-priority": 1100
+          }
+        },
+        "ingress": {
+          "description": "Manages actions on traffic at Ingress.",
+          "type": "object",
+          "title": "Ingress Actions",
+          "properties": {
+            "filters": {
+              "description": "List of Filter references to use at ingress.",
+              "type": "array",
+              "title": "Filters",
+              "items": {
+                "type": "string"
+              },
+              "x-eda-nokia-com": {
+                "ui-auto-completes": [
+                  {
+                    "condition": "true",
+                    "type": "gvr",
+                    "group": "filters.eda.nokia.com",
+                    "resource": "filters"
+                  }
+                ],
+                "ui-order-priority": 100,
+                "ui-single-line-group": "FiltersClassifiers",
+                "ui-column-span": 2
+              }
+            },
+            "qosPolicies": {
+              "description": "List of QoS Ingress policy references to use at ingress.",
+              "type": "array",
+              "title": "QoS Ingress Policy",
+              "items": {
+                "type": "string"
+              },
+              "x-eda-nokia-com": {
+                "ui-auto-completes": [
+                  {
+                    "condition": "true",
+                    "type": "gvr",
+                    "group": "qos.eda.nokia.com",
+                    "resource": "ingresspolicys"
+                  }
+                ],
+                "ui-order-priority": 400,
+                "ui-single-line-group": "QoS Policy",
+                "ui-column-span": 2
+              }
+            }
+          },
+          "x-eda-nokia-com": {
+            "ui-order-priority": 800,
+            "ui-column-span": 4
+          }
+        },
+        "interface": {
+          "description": "Reference to an Interface to use for attachment.",
+          "type": "string",
+          "title": "Interface",
+          "x-eda-nokia-com": {
+            "ui-auto-completes": [
+              {
+                "condition": "true",
+                "type": "gvr",
+                "group": "interfaces.eda.nokia.com",
+                "resource": "interfaces"
+              }
+            ],
+            "ui-order-priority": 100,
+            "ui-single-line-group": "InterfaceRouter",
+            "ui-column-span": 2
+          }
+        },
+        "ipMTU": {
+          "description": "IP MTU for the RoutedInterface.",
+          "type": "integer",
+          "format": "int32",
+          "title": "IP MTU",
+          "default": 1500,
+          "maximum": 9486,
+          "minimum": 1280,
+          "x-eda-nokia-com": {
+            "ui-order-priority": 300,
+            "ui-column-span": 2
+          }
+        },
+        "ipv4": {
+          "description": "IPv4 parameters that are not applicable to IPv6.",
+          "type": "object",
+          "title": "IPv4-specific Parameters",
+          "properties": {
+            "arpTimeoutSeconds": {
+              "description": "Duration of time that dynamic ARP entries remain in the ARP cache before they expire.",
+              "type": "integer",
+              "format": "int64",
+              "title": "ARP Timeout",
+              "default": 14400,
+              "minimum": 0,
+              "x-eda-nokia-com": {
+                "ui-order-priority": 1000
+              }
+            },
+            "directedBroadcast": {
+              "description": "Allow receiving and forwarding of directed broadcast packets. Enabled when set to true.",
+              "type": "boolean",
+              "title": "Directed Broadcast",
+              "x-eda-nokia-com": {
+                "ui-render": [
+                  {
+                    "condition": "field===true",
+                    "color": "kpi_info",
+                    "icon": "ToggleOn",
+                    "text": "True"
+                  },
+                  {
+                    "condition": "field===false",
+                    "color": "kpi_disabled",
+                    "icon": "ToggleOff",
+                    "text": "False"
+                  }
+                ],
+                "ui-order-priority": 2000,
+                "ui-column-span": 1
+              }
+            },
+            "learnUnsolicitedARP": {
+              "description": "Enable or disable learning of unsolicited ARPs.",
+              "type": "string",
+              "title": "Learn Unsolicited ARPs",
+              "default": "Disabled",
+              "enum": [
+                "Enabled",
+                "Disabled"
+              ],
+              "x-eda-nokia-com": {
+                "ui-order-priority": 2000,
+                "ui-column-span": 2
+              }
+            }
+          },
+          "x-eda-nokia-com": {
+            "ui-order-priority": 1300
+          }
+        },
+        "ipv4Addresses": {
+          "description": "List of IPv4 addresses in IP/mask form, e.g., 192.168.0.1/24.",
+          "type": "array",
+          "title": "IPv4 Addresses",
+          "items": {
+            "type": "object",
+            "required": [
+              "ipPrefix"
+            ],
+            "properties": {
+              "ipPrefix": {
+                "description": "IP Address and prefix length in CIDR notation.",
+                "type": "string",
+                "format": "ip",
+                "title": "IP Prefix",
+                "x-eda-nokia-com": {
+                  "ui-unique-key": true,
+                  "ui-order-priority": 1000
+                }
+              },
+              "primary": {
+                "description": "Indicates which address to use as primary.",
+                "type": "boolean",
+                "title": "Primary",
+                "x-eda-nokia-com": {
+                  "ui-render": [
+                    {
+                      "condition": "field===true",
+                      "color": "kpi_info",
+                      "icon": "ToggleOn",
+                      "text": "True"
+                    },
+                    {
+                      "condition": "field===false",
+                      "color": "kpi_disabled",
+                      "icon": "ToggleOff",
+                      "text": "False"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "x-eda-nokia-com": {
+            "ui-order-priority": 500,
+            "ui-column-span": 4
+          }
+        },
+        "ipv6": {
+          "description": "IPv6 parameters that are not applicable to IPv4.",
+          "type": "object",
+          "title": "IPv6-specific Parameters",
+          "properties": {
+            "learnUnsolicitedNA": {
+              "description": "Enable or disable learning of unsolicited Neighbor Advertisements.",
+              "type": "string",
+              "title": "Unsolicited NA Learning",
+              "default": "Disabled",
+              "enum": [
+                "All",
+                "Global",
+                "LinkLocal",
+                "Disabled"
+              ],
+              "x-eda-nokia-com": {
+                "ui-order-priority": 400,
+                "ui-column-span": 2
+              }
+            },
+            "routerAdvertisement": {
+              "description": "Manages IPv6 Router Advertisement parameters.",
+              "type": "object",
+              "title": "Router Advertisement",
+              "required": [
+                "currentHopLimit",
+                "enabled",
+                "managedConfigurationFlag",
+                "maxAdvertisementIntervalSeconds",
+                "minAdvertisementIntervalSeconds",
+                "otherConfigurationFlag",
+                "retransmitTimeMs",
+                "routerLifetimeSeconds"
+              ],
+              "properties": {
+                "currentHopLimit": {
+                  "description": "The current hop limit to advertise in the router advertisement messages.",
+                  "type": "integer",
+                  "format": "int32",
+                  "title": "Current Hop Limit",
+                  "default": 64,
+                  "maximum": 255,
+                  "minimum": 0,
+                  "x-eda-nokia-com": {
+                    "ui-single-line-group": "HopLimitMTU",
+                    "ui-column-span": 2
+                  }
+                },
+                "enabled": {
+                  "description": "Enable or disable IPv6 router advertisements.",
+                  "type": "boolean",
+                  "title": "Enable Router Advertisements",
+                  "default": false,
+                  "x-eda-nokia-com": {
+                    "ui-render": [
+                      {
+                        "condition": "field===true",
+                        "color": "kpi_info",
+                        "icon": "ToggleOn",
+                        "text": "True"
+                      },
+                      {
+                        "condition": "field===false",
+                        "color": "kpi_disabled",
+                        "icon": "ToggleOff",
+                        "text": "False"
+                      }
+                    ],
+                    "ui-column-span": 2
+                  }
+                },
+                "ipMTU": {
+                  "description": "The IP MTU to advertise in the router advertisement messages.",
+                  "type": "integer",
+                  "format": "int32",
+                  "title": "IP MTU",
+                  "maximum": 9486,
+                  "minimum": 1280,
+                  "x-eda-nokia-com": {
+                    "ui-single-line-group": "HopLimitMTU",
+                    "ui-column-span": 2
+                  }
+                },
+                "managedConfigurationFlag": {
+                  "description": "Enable DHCPv6 for address configuration (M-bit).",
+                  "type": "boolean",
+                  "title": "Managed Configuration Flag",
+                  "default": false,
+                  "x-eda-nokia-com": {
+                    "ui-render": [
+                      {
+                        "condition": "field===true",
+                        "color": "kpi_info",
+                        "icon": "ToggleOn",
+                        "text": "True"
+                      },
+                      {
+                        "condition": "field===false",
+                        "color": "kpi_disabled",
+                        "icon": "ToggleOff",
+                        "text": "False"
+                      }
+                    ],
+                    "ui-single-line-group": "DHCPConfig",
+                    "ui-column-span": 2
+                  }
+                },
+                "maxAdvertisementIntervalSeconds": {
+                  "description": "Maximum time between router advertisements (in seconds).",
+                  "type": "integer",
+                  "format": "int32",
+                  "title": "Maximum Advertisement Interval",
+                  "default": 600,
+                  "maximum": 1800,
+                  "minimum": 4,
+                  "x-eda-nokia-com": {
+                    "ui-single-line-group": "AdvertisementIntervals",
+                    "ui-column-span": 2
+                  }
+                },
+                "minAdvertisementIntervalSeconds": {
+                  "description": "Minimum time between router advertisements (in seconds).",
+                  "type": "integer",
+                  "format": "int32",
+                  "title": "Minimum Advertisement Interval",
+                  "default": 200,
+                  "maximum": 1350,
+                  "minimum": 3,
+                  "x-eda-nokia-com": {
+                    "ui-single-line-group": "AdvertisementIntervals",
+                    "ui-column-span": 2
+                  }
+                },
+                "otherConfigurationFlag": {
+                  "description": "Enable DHCPv6 for other configuration (O-bit).",
+                  "type": "boolean",
+                  "title": "Other Configuration Flag",
+                  "default": false,
+                  "x-eda-nokia-com": {
+                    "ui-render": [
+                      {
+                        "condition": "field===true",
+                        "color": "kpi_info",
+                        "icon": "ToggleOn",
+                        "text": "True"
+                      },
+                      {
+                        "condition": "field===false",
+                        "color": "kpi_disabled",
+                        "icon": "ToggleOff",
+                        "text": "False"
+                      }
+                    ],
+                    "ui-single-line-group": "DHCPConfig",
+                    "ui-column-span": 2
+                  }
+                },
+                "prefixes": {
+                  "description": "IPv6 prefixes to advertise in router advertisements.",
+                  "type": "array",
+                  "title": "Prefixes",
+                  "items": {
+                    "description": "IPv6Prefix defines the configuration for an IPv6 prefix advertisement.",
+                    "type": "object",
+                    "required": [
+                      "prefix"
+                    ],
+                    "properties": {
+                      "autonomousFlag": {
+                        "description": "When this is set in the prefix information option hosts can use the prefix for stateless address autoconfiguration (SLAAC).",
+                        "type": "boolean",
+                        "title": "Autonomous Flag",
+                        "default": true,
+                        "x-eda-nokia-com": {
+                          "ui-render": [
+                            {
+                              "condition": "field===true",
+                              "color": "kpi_info",
+                              "icon": "ToggleOn",
+                              "text": "True"
+                            },
+                            {
+                              "condition": "field===false",
+                              "color": "kpi_disabled",
+                              "icon": "ToggleOff",
+                              "text": "False"
+                            }
+                          ],
+                          "ui-single-line-group": "Flags",
+                          "ui-column-span": 2
+                        }
+                      },
+                      "onLinkFlag": {
+                        "description": "When this is set in the prefix information option hosts can use the prefix for on-link determination.",
+                        "type": "boolean",
+                        "title": "On-Link Flag",
+                        "default": true,
+                        "x-eda-nokia-com": {
+                          "ui-render": [
+                            {
+                              "condition": "field===true",
+                              "color": "kpi_info",
+                              "icon": "ToggleOn",
+                              "text": "True"
+                            },
+                            {
+                              "condition": "field===false",
+                              "color": "kpi_disabled",
+                              "icon": "ToggleOff",
+                              "text": "False"
+                            }
+                          ],
+                          "ui-single-line-group": "Flags",
+                          "ui-column-span": 2
+                        }
+                      },
+                      "preferredLifetimeSeconds": {
+                        "description": "The length of time in seconds (relative to the time the packet is sent) that addresses generated from the prefix via stateless address autoconfiguration remain preferred.",
+                        "type": "integer",
+                        "format": "int64",
+                        "title": "Preferred Lifetime",
+                        "default": 604800,
+                        "minimum": 0,
+                        "x-eda-nokia-com": {
+                          "ui-single-line-group": "Lifetimes",
+                          "ui-column-span": 2
+                        }
+                      },
+                      "prefix": {
+                        "description": "An IPv6 global unicast address prefix.",
+                        "type": "string",
+                        "title": "IPv6 Prefix",
+                        "x-eda-nokia-com": {
+                          "ui-column-span": 4
+                        }
+                      },
+                      "validLifetimeSeconds": {
+                        "description": "The length of time in seconds (relative to the time the packet is sent) that the prefix is valid for the purpose of on-link determination.",
+                        "type": "integer",
+                        "format": "int64",
+                        "title": "Valid Lifetime",
+                        "default": 2592000,
+                        "minimum": 0,
+                        "x-eda-nokia-com": {
+                          "ui-single-line-group": "Lifetimes",
+                          "ui-column-span": 2
+                        }
+                      }
+                    }
+                  },
+                  "x-eda-nokia-com": {
+                    "ui-column-span": 4
+                  }
+                },
+                "reachableTimeMs": {
+                  "description": "Time in milliseconds for Neighbor Unreachability Detection.",
+                  "type": "integer",
+                  "format": "int32",
+                  "title": "Reachable Time",
+                  "default": 0,
+                  "maximum": 3600000,
+                  "minimum": 0,
+                  "x-eda-nokia-com": {
+                    "ui-single-line-group": "TimingConfig",
+                    "ui-column-span": 2
+                  }
+                },
+                "retransmitTimeMs": {
+                  "description": "Time in milliseconds between retransmitted NS messages.",
+                  "type": "integer",
+                  "format": "int32",
+                  "title": "Retransmit Time",
+                  "default": 0,
+                  "maximum": 1800000,
+                  "minimum": 0,
+                  "x-eda-nokia-com": {
+                    "ui-single-line-group": "TimingConfig",
+                    "ui-column-span": 2
+                  }
+                },
+                "routerLifetimeSeconds": {
+                  "description": "Router lifetime in seconds for default gateway.",
+                  "type": "integer",
+                  "format": "int32",
+                  "title": "Router Lifetime",
+                  "default": 1800,
+                  "maximum": 9000,
+                  "minimum": 0,
+                  "x-eda-nokia-com": {
+                    "ui-column-span": 2
+                  }
+                }
+              },
+              "x-eda-nokia-com": {
+                "ui-order-priority": 650,
+                "ui-column-span": 4
+              }
+            }
+          },
+          "x-eda-nokia-com": {
+            "ui-order-priority": 1400
+          }
+        },
+        "ipv6Addresses": {
+          "description": "List of IPv6 addresses in IP/mask form, e.g., fc00::1/120.",
+          "type": "array",
+          "title": "IPv6 Addresses",
+          "items": {
+            "type": "object",
+            "required": [
+              "ipPrefix"
+            ],
+            "properties": {
+              "ipPrefix": {
+                "description": "IP Address and prefix length in CIDR notation.",
+                "type": "string",
+                "format": "ip",
+                "title": "IP Prefix",
+                "x-eda-nokia-com": {
+                  "ui-unique-key": true,
+                  "ui-order-priority": 1000
+                }
+              },
+              "primary": {
+                "description": "Indicates which address to use as primary.",
+                "type": "boolean",
+                "title": "Primary",
+                "x-eda-nokia-com": {
+                  "ui-render": [
+                    {
+                      "condition": "field===true",
+                      "color": "kpi_info",
+                      "icon": "ToggleOn",
+                      "text": "True"
+                    },
+                    {
+                      "condition": "field===false",
+                      "color": "kpi_disabled",
+                      "icon": "ToggleOff",
+                      "text": "False"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "x-eda-nokia-com": {
+            "ui-order-priority": 600,
+            "ui-column-span": 4
+          }
+        },
+        "l3ProxyARPND": {
+          "description": "L3 Proxy ARP and ND configuration.",
+          "type": "object",
+          "title": "L3 Proxy ARP/ND",
+          "properties": {
+            "proxyARP": {
+              "description": "Select whether Proxy ARP should be enabled.",
+              "type": "boolean",
+              "title": "Proxy ARP Enabled",
+              "default": false,
+              "x-eda-nokia-com": {
+                "ui-render": [
+                  {
+                    "condition": "field===true",
+                    "color": "kpi_info",
+                    "icon": "ToggleOn",
+                    "text": "True"
+                  },
+                  {
+                    "condition": "field===false",
+                    "color": "kpi_disabled",
+                    "icon": "ToggleOff",
+                    "text": "False"
+                  }
+                ],
+                "ui-order-priority": 2100,
+                "ui-single-line-group": "ARPND",
+                "ui-column-span": 2
+              }
+            },
+            "proxyND": {
+              "description": "Select whether Proxy ND should be enabled.",
+              "type": "boolean",
+              "title": "Proxy ND Enabled",
+              "default": false,
+              "x-eda-nokia-com": {
+                "ui-render": [
+                  {
+                    "condition": "field===true",
+                    "color": "kpi_info",
+                    "icon": "ToggleOn",
+                    "text": "True"
+                  },
+                  {
+                    "condition": "field===false",
+                    "color": "kpi_disabled",
+                    "icon": "ToggleOff",
+                    "text": "False"
+                  }
+                ],
+                "ui-order-priority": 2100,
+                "ui-single-line-group": "ARPND",
+                "ui-column-span": 2
+              }
+            }
+          },
+          "x-eda-nokia-com": {
+            "ui-order-priority": 1000
+          }
+        },
+        "router": {
+          "description": "Reference to a Router.",
+          "type": "string",
+          "title": "Router",
+          "x-eda-nokia-com": {
+            "ui-auto-completes": [
+              {
+                "condition": "true",
+                "type": "gvr",
+                "group": "services.eda.nokia.com",
+                "resource": "routers"
+              }
+            ],
+            "ui-order-priority": 100,
+            "ui-single-line-group": "InterfaceRouter",
+            "ui-column-span": 2
+          }
+        },
+        "vlanID": {
+          "description": "Single value between 1-4094 support, ranges supported in the format x-y,x-y, or the special keyword null, any, untagged or pool for auto allocation.",
+          "type": "string",
+          "title": "VLAN ID",
+          "default": "pool",
+          "x-eda-nokia-com": {
+            "ui-order-priority": 200,
+            "ui-single-line-group": "VLANIDVLANPool",
+            "ui-column-span": 2
+          }
+        },
+        "vlanPool": {
+          "description": "Reference to a VLAN pool to use for allocations.",
+          "type": "string",
+          "title": "VLAN Pool",
+          "default": "vlan-pool",
+          "x-eda-nokia-com": {
+            "ui-visible-if": "spec.vlanID === \"pool\"",
+            "ui-auto-completes": [
+              {
+                "condition": "true",
+                "type": "gvr",
+                "group": "core.eda.nokia.com",
+                "resource": "indexallocationpools"
+              }
+            ],
+            "ui-order-priority": 201,
+            "ui-single-line-group": "VLANIDVLANPool",
+            "ui-column-span": 2
+          }
+        }
+      },
+      "x-eda-nokia-com": {
+        "ui-order-priority": 30
+      }
+    },
+    "status": {
+      "description": "RoutedInterfaceStatus defines the observed state of RoutedInterface",
+      "type": "object",
+      "title": "Status",
+      "properties": {
+        "health": {
+          "description": "Indicates the health score of the RoutedInterface.",
+          "type": "integer",
+          "format": "int32",
+          "title": "Health Score",
+          "maximum": 100,
+          "x-eda-nokia-com": {
+            "ui-visible-if": "false"
+          }
+        },
+        "healthScoreReason": {
+          "description": "Indicates the reason for the health score.",
+          "type": "string",
+          "title": "Health Score Reason",
+          "x-eda-nokia-com": {
+            "ui-visible-if": "false"
+          }
+        },
+        "lastChangeTime": {
+          "description": "The time when the state of the resource last changed.",
+          "type": "string",
+          "format": "date-time",
+          "title": "Last Change"
+        },
+        "operationalState": {
+          "description": "Operational state of the RoutedInterface.",
+          "type": "string",
+          "title": "Operational State",
+          "enum": [
+            "Up",
+            "Down",
+            "Degraded",
+            "Unknown"
+          ],
+          "x-eda-nokia-com": {
+            "ui-render": [
+              {
+                "condition": "field===\"Up\"",
+                "color": "kpi_success",
+                "icon": "ArrowUpCircle"
+              },
+              {
+                "condition": "field===\"Degraded\"",
+                "color": "kpi_major",
+                "icon": "AlarmCircle"
+              },
+              {
+                "condition": "field===\"Down\"",
+                "color": "kpi_critical",
+                "icon": "ArrowDownCircle"
+              },
+              {
+                "condition": "field===\"Unknown\"",
+                "color": "kpi_warning",
+                "icon": "RemoveCircle"
+              }
+            ]
+          }
+        },
+        "subinterfaces": {
+          "description": "Sub-interface status within the RoutedInterface.",
+          "type": "array",
+          "title": "Sub-Interfaces Status",
+          "items": {
+            "type": "object",
+            "required": [
+              "interface",
+              "interfaceResource",
+              "node",
+              "nodeInterface"
+            ],
+            "properties": {
+              "enabled": {
+                "description": "The administrative status of the SubInterface.",
+                "type": "boolean",
+                "title": "Enabled",
+                "x-eda-nokia-com": {
+                  "ui-render": [
+                    {
+                      "condition": "field===true",
+                      "color": "kpi_info",
+                      "icon": "ToggleOn",
+                      "text": "True"
+                    },
+                    {
+                      "condition": "field===false",
+                      "color": "kpi_disabled",
+                      "icon": "ToggleOff",
+                      "text": "False"
+                    }
+                  ]
+                }
+              },
+              "interface": {
+                "description": "Normalized interface name.",
+                "type": "string",
+                "title": "Interface"
+              },
+              "interfaceResource": {
+                "description": "Eda interface resource.",
+                "type": "string",
+                "title": "Interface Resource"
+              },
+              "lastChangeTime": {
+                "description": "Indicates when this SubInterface last changed state.",
+                "type": "string",
+                "title": "Last Change"
+              },
+              "node": {
+                "description": "Reference to Node object.",
+                "type": "string",
+                "title": "Node"
+              },
+              "nodeInterface": {
+                "description": "Node specific interface name.",
+                "type": "string",
+                "title": "Node Interface"
+              },
+              "operatingSystem": {
+                "description": "Operating System of the Node.",
+                "type": "string",
+                "title": "Operating System"
+              },
+              "operationalState": {
+                "description": "Indicates the current operational state of the SubInterface.",
+                "type": "string",
+                "title": "Operational State",
+                "enum": [
+                  "Up",
+                  "Down",
+                  "Degraded",
+                  "Unknown"
+                ],
+                "x-eda-nokia-com": {
+                  "ui-render": [
+                    {
+                      "condition": "field===\"Up\"",
+                      "color": "kpi_success",
+                      "icon": "ArrowUpCircle"
+                    },
+                    {
+                      "condition": "field===\"Degraded\"",
+                      "color": "kpi_major",
+                      "icon": "AlarmCircle"
+                    },
+                    {
+                      "condition": "field===\"Down\"",
+                      "color": "kpi_critical",
+                      "icon": "ArrowDownCircle"
+                    },
+                    {
+                      "condition": "field===\"Unknown\"",
+                      "color": "kpi_warning",
+                      "icon": "RemoveCircle"
+                    }
+                  ]
+                }
+              },
+              "subinterfaceIndex": {
+                "description": "Index allocated to the subinterface on the associated interface for the given VLAN.",
+                "type": "integer",
+                "format": "int64",
+                "title": "Sub Interface Index"
+              },
+              "vlanID": {
+                "description": "vlan assigned to this subinterface.",
+                "type": "string",
+                "title": "VLAN ID"
+              }
+            }
+          }
+        }
+      },
+      "readOnly": true,
+      "x-eda-nokia-com": {
+        "ui-order-priority": 20
+      }
+    }
+  }
+}
