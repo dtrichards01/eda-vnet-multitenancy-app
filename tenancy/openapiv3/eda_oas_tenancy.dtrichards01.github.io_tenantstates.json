@@ -1,0 +1,45 @@
+{
+  "type": "object",
+  "title": "Tenant State",
+  "properties": {
+    "apiVersion": {
+      "type": "string"
+    },
+    "kind": {
+      "type": "string"
+    },
+    "metadata": {
+      "type": "object"
+    },
+    "spec": {
+      "type": "object",
+      "title": "Specification",
+      "description": "Internal. Written by the Tenant config intent; the state intent copies it to the Tenant status.",
+      "properties": {
+        "tenantNamespace": {
+          "type": "string",
+          "title": "Tenant Namespace"
+        },
+        "interfaces": {
+          "type": "array",
+          "title": "Resolved Interfaces",
+          "items": {
+            "type": "object",
+            "properties": {
+              "interface": {"type": "string", "title": "Interface"},
+              "node": {"type": "string", "title": "Node"},
+              "port": {"type": "string", "title": "Port"},
+              "untagged": {"type": "boolean", "title": "Untagged"},
+              "vlans": {"type": "string", "title": "VLANs"}
+            }
+          }
+        }
+      }
+    },
+    "status": {
+      "type": "object",
+      "title": "Status",
+      "readOnly": true
+    }
+  }
+}

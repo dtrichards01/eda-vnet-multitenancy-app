@@ -14,8 +14,8 @@ Two apps, installed only from a private catalog and registry:
    - `BridgeInterface.spec.interfaceNamespace`: a tenant BridgeInterface can attach to a Platform-namespace Interface.
    - `BridgeDomainDeployment.spec.nodeNamespace`: tenant L2 services are configured on Platform-owned leaves.
    - Enforcement: before configuring anything, the intent checks the Tenant grant (port, untagged or VLAN range) and checks that EVI, VNI and tunnel index fall inside the tenant's ranges. Explicit route targets are refused.
-2. **Service Tenancy v0.2.1** (new app, `tenancy.dtrichards01.github.io`):
-   - `Tenant`, in the Platform namespace: maps a tenant namespace to interface grants (by name or label selector, untagged and VLANs) and to EVI, VNI and tunnel index ranges. It rejects overlaps with Platform pools and with other tenants.
+2. **Service Tenancy v0.2.2** (new app, `tenancy.dtrichards01.github.io`):
+   - `Tenant`, in the Platform namespace: maps a tenant namespace to interface grants (by name or label selector, untagged and VLANs) and to EVI, VNI and tunnel index ranges. It rejects overlaps with Platform pools and with other tenants. Its status lists the ports the grants resolve to.
    - `GrantedInterface`, read-only, written into the tenant namespace: shows the tenant what it may use, without giving it read access to the Platform namespace.
 
 Tenant namespaces are created with `bootstrap.fromNamespace`. Each tenant has an EDA role, `vnet-builder`, that allows VNET building in its own namespace only.
@@ -26,8 +26,8 @@ Tenant namespaces are created with `bootstrap.fromNamespace`. Each tenant has an
 - Out-of-grant ports, out-of-range VLANs, out-of-range numbers, explicit route targets and a namespace with no Tenant were all refused with clear messages, including a service that drew its numbers from a bootstrapped default pool.
 - Tenant users can list and dry-run in their own namespace only. Access to the other tenant and to the Platform namespace returns 403.
 - **Dataplane.** On the existing fabric, two tenants, each built by its own tenant user, used the same subnet on shared leaves. Hosts reached each other within a tenant and not across tenants (12 of 12 pings as expected). Each tenant's MACs were learned over EVPN on its own VNI. The test was then cleaned up.
-- **Transactions (G7).** A tenant can revert its own transactions. Reverting or restoring another tenant's or the Platform's transaction returns 403, as does reading its execution result or inputs. But every tenant can list all transactions, with their descriptions, users and times.
-- **Tenant dashboard.** With read on its own namespace's alarms and node tables, the tenant dashboard loads with no "No permission" panels, but the panels are empty. Platform data stays denied.
+- **Transactions (G7).** A tenant can revert its own transactions. Reverting or restoring another tenant's or the Platform's transaction returns 403, as does reading its execution result or inputs. But every tenant can list all transactions, with their descriptions, users and times, and no role setting removes that.
+- **Tenant UI.** With read on its own namespace's tables, the tenant's Home, Services and Discovered Endpoints dashboards load with no "No permission" panels. Platform data stays denied. But the health, traffic and endpoint panels are empty, even while traffic flows. The tenant's MACs appear in no client table, not even the Platform's.
 - Not done: routed services (IRB, Router).
 
 ## What this shows
@@ -40,8 +40,9 @@ The tenancy model works on EDA today, including the dataplane, but only because 
 | Blocker | **G2** Tenant services placed on Platform-owned nodes, including IRB and Router | Needed a fork field, `nodeNamespace`; L2 only |
 | Blocker | **G3** Fabric-wide uniqueness across namespaces: EVI, VNI, tunnel index, route targets, VLANs on shared ports, device-level names | Held only by per-tenant ranges enforced in the fork; mac-vrf names can still clash |
 | Blocker | **G4** Native, server-side reference grant: which namespaces may use which Platform interfaces | Enforced only inside the fork; other apps bypass it |
-| High | **G6** Tenant view of service status, alarms and traffic from Platform nodes | Traffic flowed while the tenant saw BridgeDomain `Unknown` and empty dashboard panels |
-| Medium | **G7 (narrowed)** Filter the transaction summary list by namespace | Revert and content are already scoped; summaries leak across tenants |
+| High | **G6** Tenant view of service status, alarms, traffic and endpoints from Platform nodes, including the Network Client Provider | Traffic flowed while the tenant saw BridgeDomain `Unknown`, empty panels and no endpoints |
+| Medium | **G7 (narrowed)** Filter the transaction summary list by namespace | Revert and content are already scoped; summaries leak across tenants, and role `urlRules` cannot hide them |
+| Medium | UI navigation hides pages the user's roles cannot read, or per-role default panels | Tenants see Transactions, Networks Client Providers and System Administration pages that return "No permission" |
 | Medium | **G5** Tenant-scoped interface pickers | Tenant picker is empty; we expose a read-only Granted Interfaces list instead |
 | Medium | Per-namespace number ranges: overrides in Namespace `bootstrap`, or app intents allowed to manage IndexAllocationPools | Bootstrap copies identical ranges; app writes to pools are denied |
 | Hardening | **G8** Limit the namespaces an app may write to | No control today |
@@ -49,4 +50,4 @@ The tenancy model works on EDA today, including the dataplane, but only because 
 
 ## Proposed next step
 
-Our proof of concept is complete. We would like to review G1 to G4 and G6 with the Services and core teams, to decide whether Nokia takes the concept forward natively. If it does, we can add a tenant-scoped interface picker and a mac-vrf name-clash guard to the fork in the meantime. The fork, the Tenancy app source and the test scripts are available on request.
+Our proof of concept is complete. We would like to review G1 to G4 and G6 with the Services and core teams, to decide whether Nokia takes the concept forward natively. If it does, we can add a tenant-scoped interface picker, a mac-vrf name-clash guard and a Tenancy-app bridge that shows tenants their service health and endpoints, in the meantime. The fork, the Tenancy app source and the test scripts are available on request.

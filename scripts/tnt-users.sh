@@ -67,7 +67,9 @@ def role(ns):
         ],
         "tableRules": [{"path": ".namespace.resources.**", "permissions": "read"},
                        {"path": ".namespace.alarms.**", "permissions": "read"},
-                       {"path": ".namespace.node.**", "permissions": "read"}],
+                       {"path": ".namespace.node.**", "permissions": "read"},
+                       {"path": ".namespace.clienttables.**", "permissions": "read"},
+                       {"path": ".namespace.apps.**", "permissions": "read"}],
     }
 
 TENANTS = ("tenant-a", "tenant-b")
@@ -123,6 +125,10 @@ if STEP == "dash":
         ("traffic rate", '.namespace.node.srl.interface.traffic-rate fields [sum(in-bps) as "In", sum(out-bps) as "Out"]'),
         ("interfaces", '.namespace.resources.cr.interfaces_eda_nokia_com.v1.interface fields [count(*) as count, status.operationalState]'),
         ("bridge domains", '.namespace.resources.cr.services_eda_nokia_com.v2.bridgedomain fields [count(*) as count, status.operationalState]'),
+        ("BD VLANs (apps)", '.namespace.apps.bridgedomain.vlan fields [ count(.namespace.apps.bridgedomain.vlan.name) as "VLANs" ]'),
+        ("BD statistics", '.namespace.node.normal.services_eda_nokia_com.v2.bridgedomain.statistics fields [ SUM(activeEntries) as "Active" ]'),
+        ("router status", '.namespace.apps.router.status fields [ sum(numIRBInterfaces) as "IRB" ]'),
+        ("endpoints", '.namespace.clienttables.networks fields [ count(mac) as "Endpoints" ]'),
     ]
     for t in TENANTS:
         tok = login(t, "password")

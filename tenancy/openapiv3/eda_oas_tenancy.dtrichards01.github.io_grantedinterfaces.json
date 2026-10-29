@@ -14,7 +14,7 @@
     "spec": {
       "type": "object",
       "title": "Specification",
-      "description": "A Platform Interface granted to this tenant namespace. Written by the Service Tenancy app; read-only for tenants.",
+      "description": "The tenant's read-only view of one Platform Interface it may use. One entry per Interface after the Tenant's label selectors are resolved, so a single selector grant can produce several entries. Written by the Service Tenancy app into the tenant namespace; the Platform namespace has none.",
       "properties": {
         "interface": {
           "type": "string",

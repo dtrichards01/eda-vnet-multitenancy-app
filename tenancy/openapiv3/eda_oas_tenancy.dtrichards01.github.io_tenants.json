@@ -130,6 +130,31 @@
         "message": {
           "type": "string",
           "title": "Message"
+        },
+        "numInterfaces": {
+          "type": "integer",
+          "title": "Granted Interfaces",
+          "description": "Number of Interfaces the grants resolve to."
+        },
+        "grantedInterfaces": {
+          "type": "string",
+          "title": "Resolved Grants",
+          "description": "Resolved Interfaces with their access."
+        },
+        "interfaces": {
+          "type": "array",
+          "title": "Resolved Interfaces",
+          "description": "Interfaces the grants resolve to, after label selectors are applied. The tenant sees the same list as Granted Interfaces in its own namespace.",
+          "items": {
+            "type": "object",
+            "properties": {
+              "interface": {"type": "string", "title": "Interface"},
+              "node": {"type": "string", "title": "Node"},
+              "port": {"type": "string", "title": "Port"},
+              "untagged": {"type": "boolean", "title": "Untagged"},
+              "vlans": {"type": "string", "title": "VLANs"}
+            }
+          }
         }
       }
     }
@@ -138,11 +163,12 @@
     "ui-default-columns": [
       ".metadata.name",
       ".metadata.namespace",
-      ".metadata.labels",
-      ".metadata.annotations",
       ".spec.tenantNamespace",
+      ".status.numInterfaces",
+      ".status.grantedInterfaces",
       ".spec.ranges.evi.start",
-      ".spec.ranges.vni.start"
+      ".spec.ranges.vni.start",
+      ".metadata.labels"
     ]
   }
 }

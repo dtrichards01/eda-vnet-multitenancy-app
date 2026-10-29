@@ -6,6 +6,7 @@ Validates the interface grants and number ranges, and checks that the tenant's r
 EDA 26.8.1 denies app intents writes to IndexAllocationPool, so the Platform creates those pools.
 Publishes one read-only GrantedInterface per granted Interface into the tenant namespace, so tenants
 can see what they may attach to without read access to the Platform namespace.
+Writes a TenantState with the resolved Interfaces; the state intent copies it to the Tenant status.
 The dev Services build (v7.0.1-xns2) reads Tenants to enforce grants and ranges.
 
 The intent runner provides eda_common and eda_config and no Python standard library.
@@ -18,6 +19,7 @@ TENANT = eda.Schema(group="tenancy.dtrichards01.github.io", version="v1alpha1", 
 POOL = eda.Schema(group="core.eda.nokia.com", version="v1", kind="IndexAllocationPool")
 INTERFACE = eda.Schema(group="interfaces.eda.nokia.com", version="v1", kind="Interface")
 GRANTED = eda.Schema(group="tenancy.dtrichards01.github.io", version="v1alpha1", kind="GrantedInterface")
+TENANT_STATE = eda.Schema(group="tenancy.dtrichards01.github.io", version="v1alpha1", kind="TenantState")
 
 RANGES = {
     "evi": {"pool": "tenancy-evi-pool", "platform": "evi-pool", "max": 65535},
@@ -131,7 +133,9 @@ def resolve_grants(platform_ns, grants):
 
 
 def publish_grants(name, platform_ns, tenant_ns, grants):
-    for if_name, (if_cr, untagged, vlans) in resolve_grants(platform_ns, grants).items():
+    """Write one GrantedInterface per resolved Interface; return the resolved entries, sorted by name."""
+    entries = []
+    for if_name, (if_cr, untagged, vlans) in sorted(resolve_grants(platform_ns, grants).items()):
         ifspec = if_cr.get("spec") or {}
         members = ifspec.get("members") or [{}]
         spec = {
@@ -147,6 +151,8 @@ def publish_grants(name, platform_ns, tenant_ns, grants):
         if vlans:
             spec["vlans"] = ",".join(vlans)
         eda.update_cr(schema=GRANTED, name=if_name, ns=tenant_ns, spec=spec)
+        entries.append({k: spec[k] for k in ("interface", "node", "port", "untagged", "vlans") if k in spec})
+    return entries
 
 
 def process_cr(cr):
@@ -168,4 +174,5 @@ def process_cr(cr):
             if seg["start"] < r["start"] or seg["start"] + seg["size"] > r["start"] + r["size"]:
                 fail("Tenant %s: pool %s in %s (%d+%d) is outside the %s range %d+%d"
                      % (name, info["pool"], tenant_ns, seg["start"], seg["size"], key, r["start"], r["size"]))
-    publish_grants(name, platform_ns, tenant_ns, spec.get("interfaces") or [])
+    entries = publish_grants(name, platform_ns, tenant_ns, spec.get("interfaces") or [])
+    eda.update_cr(schema=TENANT_STATE, name=name, spec={"tenantNamespace": tenant_ns, "interfaces": entries})

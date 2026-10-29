@@ -1,6 +1,6 @@
 #!/bin/bash
 # Lists EDA core API paths matching a pattern, from the API server's OpenAPI documents (read-only).
-# Usage: tnt-api-paths.sh [regex]   (default: transaction)
+# Usage: tnt-api-paths.sh [regex]   (default: transaction); tnt-api-paths.sh 'schema:<name regex>' prints schemas
 set -eu
 PAT=${1:-transaction}
 SSH=/tmp/k0r4_key_tntpaths
@@ -39,6 +39,10 @@ if "paths" in d and isinstance(d["paths"], dict) and any(k.startswith("/") for k
                         print("     %s params=%s" % (m, [(x.get("name"), x.get("in")) for x in op.get("parameters") or []]))
                         print("     body=%s" % json.dumps(op.get("requestBody"))[:400])
                         print("     doc=%s" % (op.get("description") or op.get("summary") or "")[:400])
+    if sys.argv[1].startswith("schema:"):
+        for n, s in sorted(((d.get("components") or {}).get("schemas") or {}).items()):
+            if re.fullmatch(sys.argv[1][7:], n):
+                print("  schema %s: %s" % (n, json.dumps(s)[:1500]))
 else:
     print("  index:", ", ".join(sorted((d.get("paths") or {}).keys()))[:1500])
 PY

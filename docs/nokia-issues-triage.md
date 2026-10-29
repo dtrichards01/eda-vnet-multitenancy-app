@@ -14,6 +14,10 @@ Each issue is either **Resolve** (we close it, or close it enough for the concep
 | R4 | Device-level name clash: two namespaces using the same BridgeDomain name on one leaf collide in the mac-vrf name (part of G3) | Fork guard: refuse a tenant BridgeDomain that would clash on a shared node, or require a tenant prefix | Later | Deferred |
 | R5 | Tenant dashboard shows "No permission" panels (alarms, traffic rate) | Grant the tenant role read on its own namespace's alarms; hide or accept panels that need Platform data (G6) | Now (demo) | **Done**, see below |
 | R6 | Tenant and Granted Interface tables had no name column; Edit failed with "Resource not found" | `ui-default-columns` must include `.metadata.name` | — | **Done in v0.2.1** |
+| R7 | A Tenant shows grant rows (a selector or a name), and the tenant's Granted Interfaces show resolved ports, so the two looked out of step | Tenant status lists the resolved ports; the table shows the count and a summary | Now | **Done in v0.2.2** |
+| R8 | Tenant UI "No permission" on the Services dashboards (VNET, BridgeDomain, Router), Discovered Endpoints and Home | Role table rules, own namespace only: `.namespace.resources`, `.alarms`, `.node`, `.apps`, `.clienttables` | Now | **Done** (panels load; node-based data is empty, see P6) |
+| R9 | Tenant navigation shows Platform pages (Transactions, Networks Client Providers, System Administration) and a generic Home | A personal nav panel per tenant user with only the tenant pages, with the built-in `main` and `system_administration` panels hidden in that user's settings. Cosmetic, not a security control | Now (demo) | Open: needs a panel built once in the UI to copy |
+| R10 | Tenants cannot see the health or endpoints of their working services (G6) | Optional app workaround: a Tenancy state intent reads the Platform node state for tenant BridgeDomains and publishes oper state and learned MACs to the tenant (for example on Granted Interface status) | If Nokia proceeds | Proposed |
 
 ### R1 result (2026-10-29, `scripts/tnt-r1.sh apply|test|cleanup`)
 
@@ -47,6 +51,24 @@ tenant-a acted against two throwaway probe transactions: one by admin in the Pla
 
 So G7 is mostly native in 26.8.1. Content and revert are scoped per namespace. **What remains for Nokia:** the transaction summary list is not filtered by namespace. Each tenant can see who changed what, and when, across all tenants and the Platform, through the descriptions.
 
+It cannot be hidden by role either (`scripts/tnt-txn-hide.sh`). With `urlRules` set to `none` on `/core/transaction/v2/result/summary`, or on all of `/core/transaction/**`, the tenant still lists every transaction, and its own commits keep working. Transaction endpoints are open to every signed-in user.
+
+### R8 result: tenant UI permissions (`scripts/tnt-users.sh dash`)
+
+| Page | EQL table it reads | Before | After |
+|---|---|---|---|
+| Home dashboard: alarms | `.namespace.alarms.v1.alarm` | 403 | 200, empty |
+| Home dashboard: traffic rate | `.namespace.node.srl.interface.traffic-rate` | 403 | 200, empty |
+| BridgeDomain dashboard: VLANs | `.namespace.apps.bridgedomain.vlan` | 403 | 200 |
+| BridgeDomain dashboard: statistics | `.namespace.node.normal...bridgedomain.statistics` | 403 | 200, empty |
+| Router dashboard | `.namespace.apps.router.status` | 403 | 200 |
+| Discovered Networks Endpoints | `.namespace.clienttables.networks` | 403 | 200, empty |
+| Any of these on the Platform namespace | | 403 | **403** |
+
+Networks Client Providers is a cluster-scoped System Administration resource, so tenants always see "No permission" there. R9 hides it from their menu.
+
+Endpoints test: Network Client Provider instances were created for tenant-a, tenant-b and the Platform namespace while R1 traffic was flowing. The Platform table listed only the Platform's own endpoints (bd-1, bd-2 and bd-5). The tenant tables were empty. The tenant MACs being learned on the same leaves appeared in neither table. The instances were removed afterwards.
+
 ### R5 result: tenant dashboard (`scripts/tnt-users.sh dash`)
 
 The namespace dashboard's panels use these EQL tables: `.namespace.alarms.v1.alarm`, `.namespace.node.srl.interface.traffic-rate` and `.namespace.resources...`. The `vnet-builder` role had read on resources only, so alarms and traffic returned 403 ("No permission").
@@ -69,7 +91,9 @@ The namespace dashboard's panels use these EQL tables: `.namespace.alarms.v1.ala
 | P9 | **Bug:** eda-api's Keycloak URL ends in a dot that `NO_PROXY` does not match, so user management fails behind a proxy. Each reinstall drops the fix | Product bug | `scripts/eda-api-noproxy-fix.sh` after every install |
 | P10 | **Services app source access.** The Gogs source returns 401 since 26.8.1, so the fork was rebuilt from the public OCI image. Every Services release needs a rebase | Nokia owns the source and release cadence | Fork generator `svc-dev/make_fork.py` re-applies the patches |
 | P11 | **Documentation:** a missing `.metadata.name` in `ui-default-columns` breaks Edit silently. The catalog card shows the installed version of an app ID even from another catalog | Docs and UX | Noted (R6) |
-| P12 | **G7, narrowed by R3:** the transaction summary list and summary reads are not namespace-filtered. Tenants see every transaction's description, user and time. Revert, restore, execution results and inputs are already scoped | Core API change | Ask Platform operators to keep descriptions generic |
+| P12 | **G7, narrowed by R3:** the transaction summary list and summary reads are not namespace-filtered. Tenants see every transaction's description, user and time. Revert, restore, execution results and inputs are already scoped | Core API change. A role cannot remove it: `urlRules` `none` is ignored for transaction endpoints | Keep descriptions generic; hide the Transactions page from tenant menus (R9, cosmetic only) |
+| P13 | **Endpoints for tenant services (part of G6).** The Network Client Provider only reads nodes in the namespace it watches. Tenant MACs on Platform-owned leaves appear in neither the tenant nor the Platform client table | Services app / NCP change | None (R10 proposed) |
+| P14 | **UI shows pages the user cannot use.** Tenants see Platform and System Administration pages (Transactions, Networks Client Providers) that return "No permission" | UI change: hide navigation entries the user's roles cannot read, or per-role default panels | A personal nav panel per tenant user (R9) |
 
 ## Out of scope, observed in related lab work
 
@@ -77,4 +101,4 @@ The namespace dashboard's panels use these EQL tables: `.namespace.alarms.v1.ala
 
 ## Recommendation
 
-Our side is complete for handover: R1, R3, R5 and R6 are done. R2 and R4 are offered if Nokia proceeds. Hand over with P1 to P4 as the blockers for a supported product. P5, P6, P8 and P12 are needed for a usable tenant experience; P6 matters most, because a tenant cannot see that a working service is working. P7 is a security hardening item. P9 to P11 are bugs and housekeeping.
+Our side is complete for handover apart from R9 (a demo nicety): R1, R3 and R5 to R8 are done. R2, R4 and R10 are offered if Nokia proceeds. Hand over with P1 to P4 as the blockers for a supported product. P5, P6, P8 and P12 to P14 are needed for a usable tenant experience; P6 matters most, because a tenant cannot see that a working service is working. P7 is a security hardening item. P9 to P11 are bugs and housekeeping.
