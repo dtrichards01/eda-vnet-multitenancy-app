@@ -44,7 +44,7 @@ Both apps are dev builds, installed only from a private catalog and registry.
 
 G numbers are platform gaps, as listed in the v2.1 requirements document, Section 20.5. G1 to G8 were identified before the prototype; G9 to G11 were found in testing. B numbers are product bugs.
 
-**Harder: architectural changes, needed for a supported product**
+**Harder: architectural changes.** G1 to G4 and G6 are blockers for a supported product. G11 is needed before tenants can apply filters and QoS.
 
 | Gap | Ask | Why it is hard | Lab evidence |
 |---|---|---|---|
@@ -105,4 +105,4 @@ Routing policies matter only for routed tenant services (Router, IRB), which wer
 
 ## Proposed next step
 
-Review G1 to G4 and G6 with the Services and core teams, to decide whether Nokia takes the concept forward natively.
+Review the requirements document's Sections 20.5, 20.6 and 20.10 with the Services and core teams. Start with the blockers, G1 to G4 and G6, to decide whether Nokia takes the concept forward natively. Then agree ownership of G5 and G7 to G11.

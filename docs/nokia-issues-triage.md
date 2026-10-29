@@ -148,4 +148,4 @@ Not needed for tenants: IP, IP-in-subnet and subnet allocation pools. Services r
 
 ## Recommendation
 
-Our side is complete for handover: R1, R3, R5 to R8 and R10 are done, and R9 is parked as P14. R2 and R4 are offered if Nokia proceeds. Hand over with P1 to P4 as the blockers for a supported product. P5, P6, P8 and P12 to P14 are needed for a usable tenant experience; P6 matters most: the fork shows it is fixable (R10), but only for the L2 handlers we patched. P7 is a security hardening item. P9 to P11 are bugs and housekeeping.
+Our side is complete for handover: R1, R3, R5 to R8 and R10 are done, and R9 is parked as P14. R2 and R4 are offered if Nokia proceeds. Hand over with P1 to P4 and P6 (G1 to G4 and G6) as the blockers for a supported product. P6 matters most to tenants: the fork shows it is fixable (R10), but only for the L2 handlers we patched. P15 (G11) is also architectural and is needed before tenants can apply filters and QoS. P5, P8 and P12 to P14 are needed for a usable tenant experience. P7 is a security hardening item. P9 to P11 are bugs and housekeeping.
