@@ -2,7 +2,7 @@
 
 Lab: EDA 26.8.1. Builds: Services v7.0.1-xns3 (dev fork) and Service Tenancy v0.2.2, both from the private catalog only. Date: 2026-10-29.
 
-Each issue is either **Resolve** (we close it, or close it enough for the concept, before handover) or **Park** (a platform change only Nokia can make; our workaround is noted). Gap IDs G1 to G8 match Section 20 of the v2.0 requirements document.
+Each issue is either **Resolve** (we close it, or close it enough for the concept, before handover) or **Park** (a platform change only Nokia can make; our workaround is noted). Gap IDs G1 to G11 and B1 match Section 20.5 of the v2.1 requirements document, which also summarises these results in Section 20.10.
 
 ## Resolve (our side, before handover)
 
@@ -138,7 +138,7 @@ The namespace dashboard's panels use these EQL tables: `.namespace.alarms.v1.ala
 
 ## Harder to address
 
-G1 to G4 and G6 (P1 to P4 and P6) are architectural. They change how EDA scopes resources, nodes, numbers and state to namespaces, so they cannot be patched in one app. G6 is the one tenants notice first. The fork now fixes status and alarms for L2 services (R10), but a supported product needs this in every state intent that reads node state, plus statistics, traffic and endpoints. P8 and P12 to P14 (G9, G7, G10 and the endpoint part of G6) are contained product changes. G1 to G8 come from the v2.0 requirements document, Section 20; G9, G10 and B1 were found in testing.
+G1 to G4 and G6 (P1 to P4 and P6) are architectural. They change how EDA scopes resources, nodes, numbers and state to namespaces, so they cannot be patched in one app. G6 is the one tenants notice first. The fork now fixes status and alarms for L2 services (R10), but a supported product needs this in every state intent that reads node state, plus statistics, traffic and endpoints. P8 and P12 to P14 (G9, G7, G10 and the endpoint part of G6) are contained product changes. G1 to G8 were identified before the prototype (requirements document v2.0); G9 to G11 and B1 were found in testing and added in v2.1.
 
 Not needed for tenants: IP, IP-in-subnet and subnet allocation pools. Services references only index pools, and IRB addresses are explicit.
 

@@ -28,20 +28,21 @@ Both apps are dev builds, installed only from a private catalog and registry.
 2. **Service Tenancy v0.2.2**, a new app (`tenancy.dtrichards01.github.io`):
    - `Tenant`, in the Platform namespace: interface grants (by name or label selector, untagged and VLANs) and EVI, VNI and tunnel index ranges. Overlaps with Platform pools or other tenants are rejected. Its status lists the ports the grants resolve to.
    - `GrantedInterface`, read-only, in the tenant namespace: what the tenant may use, without read access to the Platform namespace.
-3. **Tenant access**: namespaces created with `bootstrap.fromNamespace`. Each tenant user has a role, `vnet-builder`, which allows building VNETs, authoring Filters, QoS ingress and egress policies and routing policies, and reading its own state tables, in its own namespace only. It can read the QoS forwarding classes and queues, but not create them, and has no access to node-wide kinds (ControlPlaneFilter, PolicyAttachment) or app-generated deployments. A tenant namespace holds only the three pools an L2 VNET uses (EVI, VNI, tunnel index), set by the Platform to the tenant's ranges and read-only to the tenant. The other 25 pools that bootstrap copied in were removed.
+3. **Tenant access**: namespaces created with `bootstrap.fromNamespace`. Each tenant user has a role, `vnet-builder`, which allows building VNETs, authoring Filters, QoS ingress and egress policies and routing policies, and reading its own state tables, in its own namespace only. It can read the QoS forwarding classes and queues, but not create them, and has no access to node-wide kinds (ControlPlaneFilter, PolicyAttachment) or app-generated deployments. A tenant namespace holds only the three pools an L2 VNET uses (EVI, VNI, tunnel index), set by the Platform to the tenant's ranges and read-only to the tenant. The other 25 pools that bootstrap copied in were removed. This revises decision BD-4 in the requirements document, which had left numbering to the tenant.
 
 ## What we proved
 
 | Area | Result |
 |---|---|
 | Build | Two tenants built VNETs on granted Platform ports, including one shared Dot1q port split by VLAN range (A: 100-199, B: 200-299). Numbers came from the tenant ranges |
-| Guardrails | Refused, with clear messages: ports not granted, VLANs out of range, numbers out of range (from a bootstrapped default pool or a pool the tenant created itself), explicit route targets, and a namespace with no Tenant |
+| Guardrails | Refused, with clear messages: ports not granted, VLANs out of range, untagged use of a port granted only VLANs, numbers out of range (from a bootstrapped default pool or a pool the tenant created itself), explicit route targets, and a namespace with no Tenant. Tenants whose grants or ranges overlap the Platform or another tenant are refused too |
 | Access | Tenant users read and write only their own namespace. The other tenant and the Platform return 403. A tenant can revert its own transactions, but not others' (403); restore is denied |
+| Cluster features | Tenants see every transaction summary (G7). Branches, users and groups return 403. Pipeline definitions are not namespaced, and tenants have no access. Merge requests have no list endpoint and were not tested. Users, password policy and identity provider are shared across the cluster, as the requirements document intends for V1 |
 | Dataplane | Two tenants used the same subnet on shared leaves. Pings worked within each tenant and failed across tenants (12 of 12 as expected). MACs were learned over EVPN on each tenant's own VNI |
 | Tenant view | vnet-a, with two live clients, shows **Up** and tenant-a has no alarms. Client-1 link down: **`BridgeInterfaceDown-a-client1` and `BridgeDomainDegraded-tenant-a-l2` are raised in tenant-a** and vnet-a goes Degraded. On link up both alarms clear, vnet-a returns to Up, and the clients ping again. tenant-b (no clients, unwired ports) shows Down. The fork's state handlers read leaf state from the Platform namespace. Traffic, statistics and endpoint panels stay empty (G6) |
 ## Asks for Nokia
 
-G numbers are platform gaps. G1 to G8 are from the v2.0 requirements document, Section 20; G9 to G11 were found in testing. B numbers are product bugs.
+G numbers are platform gaps, as listed in the v2.1 requirements document, Section 20.5. G1 to G8 were identified before the prototype; G9 to G11 were found in testing. B numbers are product bugs.
 
 **Harder: architectural changes, needed for a supported product**
 
@@ -71,12 +72,15 @@ Routing policies matter only for routed tenant services (Router, IRB), which wer
 **Out of scope for this proof of concept**
 
 - **Routed tenant services** (Router, IRB, RoutedInterface) and routing policies. L2 VNETs only.
+- **Dynamic loopback fulfilment** (requirements Section 7). It depends on routed services.
+- **Configlets and Platform extensions** (requirements Section 9).
+- **Dependency tracking, release checks and quotas.** Granted Interfaces show what a tenant may use, not what is in use.
 - **DCI and stretched tenant VNETs.** Each tenant service stays inside one DC (DC1: leaf-1 to leaf-4, DC2: leaf-5 to leaf-8).
 - **Applying tenant filters and QoS to their services** (G11). Tenants can author them; attaching them to Platform ports is analysed, not built.
 - **Multihoming for tenant attachments** (LAG, ESI, anycast VTEP) and **uplinks** on tenant BridgeInterfaces. The fork refuses uplinks.
 - **Vendors other than SR Linux.** The fork allows SR Linux and SR OS nodes for cross-namespace use and refuses others; only SR Linux was tested.
 - **UI changes** (G10). Documented with a proposed solution, not built.
-- **Nutanix integration.** Outside V1 scope in the v2.0 requirements document.
+- **Nutanix integration.** Outside V1 scope in the requirements document (Appendix A).
 - **Production readiness.** Both apps are unsupported dev builds from a private catalog and registry.
 
 **Not needed for tenants**
@@ -96,7 +100,7 @@ Routing policies matter only for routed tenant services (Router, IRB), which wer
 ## Handover
 
 - Repository: `github.com/dtrichards01/eda-vnet-multitenancy-app` (private; access on request). It holds the fork generator, the Tenancy app source, the test scripts and the triage note `docs/nokia-issues-triage.md`, with transaction IDs for each result.
-- Requirements and evidence: the v2.0 requirements document, Section 20.
+- Requirements and evidence: the v2.1 requirements document (`docs/EDA_VNET_Service_Multitenancy_Requirements_Architecture_v2.1.docx`). Section 20.5 lists the gaps and Section 20.10 the prototype results.
 - On offer if Nokia proceeds: a tenant interface picker, a mac-vrf name-clash guard, and extending the G6 fork fix to statistics and routed services.
 
 ## Proposed next step
