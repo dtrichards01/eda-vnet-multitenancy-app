@@ -16,8 +16,8 @@ Each issue is either **Resolve** (we close it, or close it enough for the concep
 | R6 | Tenant and Granted Interface tables had no name column; Edit failed with "Resource not found" | `ui-default-columns` must include `.metadata.name` | — | **Done in v0.2.1** |
 | R7 | A Tenant shows grant rows (a selector or a name), and the tenant's Granted Interfaces show resolved ports, so the two looked out of step | Tenant status lists the resolved ports; the table shows the count and a summary | Now | **Done in v0.2.2** |
 | R8 | Tenant UI "No permission" on the Services dashboards (VNET, BridgeDomain, Router), Discovered Endpoints and Home | Role table rules, own namespace only: `.namespace.resources`, `.alarms`, `.node`, `.apps`, `.clienttables` | Now | **Done** (panels load; node-based data is empty, see P6) |
-| R9 | Tenant navigation shows Platform pages (Transactions, Networks Client Providers, System Administration) and a generic Home | A personal nav panel per tenant user with only the tenant pages, with the built-in `main` and `system_administration` panels hidden in that user's settings. Cosmetic, not a security control | Now (demo) | Open: needs a panel built once in the UI to copy |
-| R10 | Tenants cannot see the health or endpoints of their working services (G6) | Optional app workaround: a Tenancy state intent reads the Platform node state for tenant BridgeDomains and publishes oper state and learned MACs to the tenant (for example on Granted Interface status) | If Nokia proceeds | Proposed |
+| R9 | Tenant navigation shows Platform pages and a generic Home | Not done on our side. Parked as P14 with a proposed solution | — | **Parked (P14)** |
+| R10 | Tenant BridgeDomain, BridgeInterface and VNET status stays `Unknown` (G6, root cause below) | Fork fix: make the Services state handlers read node state from the BridgeDomainDeployment's `nodeNamespace`. Or a Tenancy-app bridge that publishes oper state and learned MACs to the tenant | If Nokia proceeds | Proposed |
 
 ### R1 result (2026-10-29, `scripts/tnt-r1.sh apply|test|cleanup`)
 
@@ -47,6 +47,18 @@ client-1's `eth2` was taken down for 60 s, which also takes srl-leaf-2 e1-5 down
 | tenant-a, own namespace | **No alarms.** BridgeDomain `tenant-a-l2` and VNET `vnet-a` `Unknown` | Unchanged: `Unknown` |
 
 A tenant cannot see a fault on its own service. This is the clearest evidence for G6 (P6). A pre-existing `InterfaceTransceiverDown` alarm on the containerlab port is a lab artefact.
+
+### Why tenant status is `Unknown` (`scripts/tnt-state-diag.sh`)
+
+The service is deployed and has attachments. `Unknown` comes from where the state intents look. They run in the BridgeDomain's namespace (tenant-a) and read leaf state under that namespace's `.node` tables. The leaves are registered in the Platform namespace.
+
+| EDB data, live clients attached | tenant-a | Platform namespace |
+|---|---|---|
+| `.apps.bridgedomain` nodes (leaf-1, leaf-2) and 5 BridgeInterfaces | Present, each `unknown` | — |
+| `.node.srl.network-instance` `tenant-a-l2` (mac-vrf) | **No rows** | **up** on leaf-1 and leaf-2 |
+| mac-vrf subinterfaces | **No rows** | 5: client ports up, unwired e1-20 ports down |
+
+With the node lookup fixed, vnet-a would correctly report **Degraded**: the two e1-20 demo ports are unwired, and the client ports are up. The same lookup gap explains the missing tenant alarms (the alarms raised from these state handlers) and the empty tenant client table (P13). The configuration side already writes to the node namespace (fork `nodeNamespace`); the state and alarm side does not.
 
 ### R3 result: G7 transaction scoping (`scripts/tnt-r3.sh`)
 
@@ -104,8 +116,8 @@ The namespace dashboard's panels use these EQL tables: `.namespace.alarms.v1.ala
 | P10 | **Services app source access.** The Gogs source returns 401 since 26.8.1, so the fork was rebuilt from the public OCI image. Every Services release needs a rebase | Nokia owns the source and release cadence | Fork generator `svc-dev/make_fork.py` re-applies the patches |
 | P11 | **Documentation:** a missing `.metadata.name` in `ui-default-columns` breaks Edit silently. The catalog card shows the installed version of an app ID even from another catalog | Docs and UX | Noted (R6) |
 | P12 | **G7, narrowed by R3:** the transaction summary list and summary reads are not namespace-filtered. Tenants see every transaction's description, user and time. Revert, restore, execution results and inputs are already scoped | Core API change. A role cannot remove it: `urlRules` `none` is ignored for transaction endpoints | Keep descriptions generic; hide the Transactions page from tenant menus (R9, cosmetic only) |
-| P13 | **Endpoints for tenant services (part of G6).** The Network Client Provider only reads nodes in the namespace it watches. Tenant MACs on Platform-owned leaves appear in neither the tenant nor the Platform client table | Services app / NCP change | None (R10 proposed) |
-| P14 | **UI shows pages the user cannot use.** Tenants see Platform and System Administration pages (Transactions, Networks Client Providers) that return "No permission" | UI change: hide navigation entries the user's roles cannot read, or per-role default panels | A personal nav panel per tenant user (R9) |
+| P13 | **Endpoints for tenant services (part of G6).** The Network Client Provider only reads nodes in the namespace it watches. Tenant MACs on Platform-owned leaves appear in neither the tenant nor the Platform client table | Services app / NCP change | None (R10 proposed; same root cause as the `Unknown` status) |
+| P14 | **UI shows pages the user cannot use.** Tenants see Platform and System Administration pages (Transactions, Networks Client Providers) that return "No permission" | UI change | **Proposed solution:** (1) hide navigation entries and pages the user's roles cannot read; (2) a default navigation panel and Home dashboard per role or namespace, set by the Platform admin. The UI can already store personal and shared panels (`user-storage` `panels/`) and hide built-in panels per user (`hiddenPanels`); it needs an admin-managed per-role default. Cosmetic only; access is already enforced by the API |
 
 ## Harder to address
 
@@ -119,4 +131,4 @@ Not needed for tenants: IP, IP-in-subnet and subnet allocation pools. Services r
 
 ## Recommendation
 
-Our side is complete for handover apart from R9 (a demo nicety): R1, R3 and R5 to R8 are done. R2, R4 and R10 are offered if Nokia proceeds. Hand over with P1 to P4 as the blockers for a supported product. P5, P6, P8 and P12 to P14 are needed for a usable tenant experience; P6 matters most, because a tenant cannot see that a working service is working. P7 is a security hardening item. P9 to P11 are bugs and housekeeping.
+Our side is complete for handover: R1, R3 and R5 to R8 are done, and R9 is parked as P14. R2, R4 and R10 are offered if Nokia proceeds. Hand over with P1 to P4 as the blockers for a supported product. P5, P6, P8 and P12 to P14 are needed for a usable tenant experience; P6 matters most, because a tenant cannot see that a working service is working. P7 is a security hardening item. P9 to P11 are bugs and housekeeping.

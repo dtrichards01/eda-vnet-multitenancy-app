@@ -31,7 +31,7 @@ Both apps are dev builds, installed only from a private catalog and registry.
 | Guardrails | Refused, with clear messages: ports not granted, VLANs out of range, numbers out of range (including from a bootstrapped default pool), explicit route targets, and a namespace with no Tenant |
 | Access | Tenant users read and write only their own namespace. The other tenant and the Platform return 403. A tenant can revert its own transactions, but not others' (403); restore is denied |
 | Dataplane | Two tenants used the same subnet on shared leaves. Pings worked within each tenant and failed across tenants (12 of 12 as expected). MACs were learned over EVPN on each tenant's own VNI |
-| Tenant view | A client link down raised Interface Down (critical) and Interface Member Down (major) for the Platform. **tenant-a saw no alarm.** Its BridgeDomain and VNET stayed `Unknown` while traffic flowed, and its traffic and endpoint panels were empty |
+| Tenant view | A client link down raised Interface Down (critical) and Interface Member Down (major) for the Platform. **tenant-a saw no alarm.** Its BridgeDomain and VNET stayed `Unknown` while traffic flowed, and its traffic and endpoint panels were empty. If state were read from the Platform nodes, vnet-a would correctly show Degraded, because two demo ports are unwired |
 | Not done | Routed tenant services (IRB, Router) |
 
 ## Asks for Nokia
@@ -44,14 +44,14 @@ Both apps are dev builds, installed only from a private catalog and registry.
 | **G2** | Place tenant services on Platform-owned nodes, including IRB and Router | Core placement assumes service and node share a namespace | Fork field `nodeNamespace`; L2 only |
 | **G3** | Fabric-wide uniqueness across namespaces: EVI, VNI, tunnel index, route targets, VLANs on shared ports, device-level names | Needs a fabric-wide allocator or checks; namespaces are independent today | Held only by fork-enforced tenant ranges. mac-vrf names can still clash |
 | **G4** | Native server-side reference grant: which namespaces may use which Platform resources, enforced for every app, the UI and the API | Must sit in the core to be trusted | Enforced only inside the fork; other apps bypass it |
-| **G6** | Tenant view of service health, alarms, traffic and endpoints that come from Platform nodes, including the Network Client Provider | State, alarms and client tables are keyed to the node's namespace | Alarm raised for the Platform only; tenant saw `Unknown`, empty panels and no endpoints. Tenant MACs appear in no client table, not even the Platform's |
+| **G6** | Tenant view of service health, alarms, traffic and endpoints that come from Platform nodes, including the Network Client Provider | State intents run in the service's namespace and read node state from that namespace. Tenant services live on Platform-namespace nodes, so every lookup comes back empty | With live clients, the leaf mac-vrf is **up** in the Platform namespace, but the tenant's BridgeDomain, BridgeInterfaces and VNET read `Unknown`. A port-down alarm reached only the Platform. Tenant MACs appear in no client table |
 
 **Smaller: product changes that are contained**
 
 | Ask | Evidence |
 |---|---|
 | **G7** Filter the transaction list by namespace | Content, revert and restore are already scoped. Summaries (description, user, time) are visible to every tenant, and role `urlRules` set to `none` are ignored |
-| UI navigation hides pages the user's roles cannot read, or per-role default panels | Tenants see Transactions, Client Providers, Allocations and System Administration, which return "No permission" |
+| UI navigation and Home per role. Proposed: hide pages the user's roles cannot read, and let the Platform admin set a default navigation panel and Home dashboard per role or namespace. The UI already stores panels and per-user hidden panels; only an admin-managed default is missing | Tenants see Transactions, Client Providers, Allocations and System Administration (all "No permission"), and a generic Home |
 | **G5** Tenant-scoped interface pickers | The tenant's picker is empty; we expose Granted Interfaces instead |
 | Per-namespace number ranges: overrides in Namespace `bootstrap`, or app intents allowed to manage IndexAllocationPools | Bootstrap copies identical ranges into every namespace; app writes to pools are denied, so the Platform creates the tenant pools |
 | **G8** Limit which namespaces an app may write to | No control today |
@@ -69,7 +69,7 @@ Not needed for tenants: IP, IP-in-subnet and subnet allocation pools. Services r
 
 - Repository: `github.com/dtrichards01/eda-vnet-multitenancy-app` (private; access on request). It holds the fork generator, the Tenancy app source, the test scripts and the triage note `docs/nokia-issues-triage.md`, with transaction IDs for each result.
 - Requirements and evidence: the v2.0 requirements document, Section 20.
-- On offer if Nokia proceeds: a tenant interface picker, a mac-vrf name-clash guard, and a Tenancy-app bridge that shows tenants their service health and endpoints, as a stopgap for G6.
+- On offer if Nokia proceeds: a tenant interface picker, a mac-vrf name-clash guard, and a G6 stopgap: a fork fix so the state handlers read node state from `nodeNamespace`, or a Tenancy-app bridge that shows tenants their service health and endpoints.
 
 ## Proposed next step
 
