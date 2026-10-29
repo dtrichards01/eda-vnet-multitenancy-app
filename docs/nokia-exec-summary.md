@@ -33,7 +33,7 @@ Both apps are dev builds, installed only from a private catalog and registry.
 | Access | Tenant users read and write only their own namespace. The other tenant and the Platform return 403. A tenant can revert its own transactions, but not others' (403); restore is denied |
 | Dataplane | Two tenants used the same subnet on shared leaves. Pings worked within each tenant and failed across tenants (12 of 12 as expected). MACs were learned over EVPN on each tenant's own VNI |
 | Tenant view, original state handlers (fork xns2) | A client link down raised Interface Down and Interface Member Down for the Platform only; tenant-a saw no alarm. tenant-a's BridgeDomain, BridgeInterfaces and VNET stayed `Unknown` while traffic flowed, because the handlers looked for leaf state in the tenant namespace, which has no nodes |
-| Tenant view, state fix (fork xns3) | vnet-a, with its two live clients, shows **Up** and tenant-a has no alarms. Client-1 link down: **`BridgeInterfaceDown-a-client1` is raised in tenant-a** and vnet-a goes Degraded; on link up the alarm clears and vnet-a returns to Up. tenant-b (no clients, unwired ports) correctly shows Down. Traffic, statistics and endpoint panels are still empty |
+| Tenant view, state fix (fork xns3) | vnet-a, with its two live clients, shows **Up** and tenant-a has no alarms. Client-1 link down: **`BridgeInterfaceDown-a-client1` and `BridgeDomainDegraded-tenant-a-l2` are raised in tenant-a** and vnet-a goes Degraded; on link up both alarms clear, vnet-a returns to Up, and the clients ping again. tenant-b (no clients, unwired ports) correctly shows Down. Traffic, statistics and endpoint panels are still empty |
 | Not done | Routed tenant services (IRB, Router) |
 
 ## Asks for Nokia
