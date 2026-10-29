@@ -28,7 +28,7 @@ Both apps are dev builds, installed only from a private catalog and registry.
 2. **Service Tenancy v0.2.2**, a new app (`tenancy.dtrichards01.github.io`):
    - `Tenant`, in the Platform namespace: interface grants (by name or label selector, untagged and VLANs) and EVI, VNI and tunnel index ranges. Overlaps with Platform pools or other tenants are rejected. Its status lists the ports the grants resolve to.
    - `GrantedInterface`, read-only, in the tenant namespace: what the tenant may use, without read access to the Platform namespace.
-3. **Tenant access**: namespaces created with `bootstrap.fromNamespace`. Each tenant user has a role, `vnet-builder`, which allows building VNETs and reading its own state tables, in its own namespace only. A tenant namespace holds only the three pools an L2 VNET uses (EVI, VNI, tunnel index), set by the Platform to the tenant's ranges and read-only to the tenant. The other 25 pools that bootstrap copied in were removed.
+3. **Tenant access**: namespaces created with `bootstrap.fromNamespace`. Each tenant user has a role, `vnet-builder`, which allows building VNETs, authoring Filters, QoS ingress and egress policies and routing policies, and reading its own state tables, in its own namespace only. It can read the QoS forwarding classes and queues, but not create them, and has no access to node-wide kinds (ControlPlaneFilter, PolicyAttachment) or app-generated deployments. A tenant namespace holds only the three pools an L2 VNET uses (EVI, VNI, tunnel index), set by the Platform to the tenant's ranges and read-only to the tenant. The other 25 pools that bootstrap copied in were removed.
 
 ## What we proved
 
@@ -39,8 +39,6 @@ Both apps are dev builds, installed only from a private catalog and registry.
 | Access | Tenant users read and write only their own namespace. The other tenant and the Platform return 403. A tenant can revert its own transactions, but not others' (403); restore is denied |
 | Dataplane | Two tenants used the same subnet on shared leaves. Pings worked within each tenant and failed across tenants (12 of 12 as expected). MACs were learned over EVPN on each tenant's own VNI |
 | Tenant view | vnet-a, with two live clients, shows **Up** and tenant-a has no alarms. Client-1 link down: **`BridgeInterfaceDown-a-client1` and `BridgeDomainDegraded-tenant-a-l2` are raised in tenant-a** and vnet-a goes Degraded. On link up both alarms clear, vnet-a returns to Up, and the clients ping again. tenant-b (no clients, unwired ports) shows Down. The fork's state handlers read leaf state from the Platform namespace. Traffic, statistics and endpoint panels stay empty (G6) |
-| Not done | Routed tenant services (IRB, Router) |
-
 ## Asks for Nokia
 
 G numbers are platform gaps. G1 to G8 are from the v2.0 requirements document, Section 20; G9 to G11 were found in testing. B numbers are product bugs.
@@ -54,7 +52,7 @@ G numbers are platform gaps. G1 to G8 are from the v2.0 requirements document, S
 | **G3** | Fabric-wide uniqueness across namespaces: EVI, VNI, tunnel index, route targets, VLANs on shared ports, device-level names | Needs a fabric-wide allocator or checks; namespaces are independent today | Held only by fork-enforced tenant ranges. mac-vrf names can still clash |
 | **G4** | Native server-side reference grant: which namespaces may use which Platform resources, enforced for every app, the UI and the API | Must sit in the core to be trusted | Enforced only inside the fork; other apps bypass it |
 | **G6** | Tenant view of Platform node data for its own services: interface traffic, bridge-domain statistics and endpoints (Network Client Provider). Also adopt the fork's state fix in every Services state handler, including routed services | Status and alarms were fixable inside Services: the state handlers now read leaf state from the node namespace (`eda_state.list_db(..., ns=...)`). Traffic and endpoints are different: they sit in Platform-namespace node tables, and the Network Client Provider reads only nodes in its own namespace. A tenant needs a view filtered to its own ports and services, which no role can express today | With the fork: correct L2 status and alarms in the tenant namespace. Still empty: traffic and statistics panels; tenant MACs appear in no client table |
-| **G11** | Tenant filters and QoS on its own services on Platform ports, within limits the Platform sets (for example, rate limit allowed, remarking not) | Services already references Filter, IngressPolicy and EgressPolicy by name in the tenant namespace, then creates Filter and QoS deployments for the node. Those deployments are handled by the Filters and QoS apps, which look for the node in the tenant namespace. They would need the same node-namespace change as BridgeDomainDeployment. Filter and policy names also need to be unique on the shared leaf (part of G3) | The fork refuses ingress and egress policies on a cross-namespace BridgeInterface, so it never writes a reference to a filter or policy the leaf does not have |
+| **G11** | Tenant filters and QoS on its own services on Platform ports, within limits the Platform sets (for example, rate limit allowed, remarking not) | Services already references Filter, IngressPolicy and EgressPolicy by name in the tenant namespace, then creates Filter and QoS deployments for the node. Those deployments are handled by the Filters and QoS apps, which look for the node in the tenant namespace. They would need the same node-namespace change as BridgeDomainDeployment. Filter and policy names also need to be unique on the shared leaf (part of G3) | Tenants can create Filters, IngressPolicies, routing Policies and PrefixSets in their own namespace (403 in another tenant or the Platform). Attaching them is the gap: the fork refuses ingress and egress policies on a cross-namespace BridgeInterface, so it never writes a reference to a filter or policy the leaf does not have |
 
 Routing policies matter only for routed tenant services (Router, IRB), which were not built.
 
@@ -68,8 +66,25 @@ Routing policies matter only for routed tenant services (Router, IRB), which wer
 | **G9** Tenant allocation pools: a bootstrap that copies only selected resources, with per-namespace ranges, or app intents allowed to manage pools | Bootstrap copied all 28 Platform pools into each tenant namespace with identical ranges; an L2 VNET uses three. We removed the other 25 and the Platform creates the three tenant pools by hand, because app writes to pools are denied. A role cannot limit pools by name. When tenants were given read-write on pools, the fork still refused numbers outside the Tenant ranges |
 | **G8** Limit which namespaces an app may write to | No control today |
 | **B1 Bug:** eda-api's Keycloak URL ends in a dot that `NO_PROXY` does not match, breaking user management behind a proxy | Has to be reapplied after every install |
+## Scope
 
-Not needed for tenants: IP, IP-in-subnet and subnet allocation pools. Services references only index pools, and IRB addresses are explicit.
+**Out of scope for this proof of concept**
+
+- **Routed tenant services** (Router, IRB, RoutedInterface) and routing policies. L2 VNETs only.
+- **DCI and stretched tenant VNETs.** Each tenant service stays inside one DC (DC1: leaf-1 to leaf-4, DC2: leaf-5 to leaf-8).
+- **Applying tenant filters and QoS to their services** (G11). Tenants can author them; attaching them to Platform ports is analysed, not built.
+- **Multihoming for tenant attachments** (LAG, ESI, anycast VTEP) and **uplinks** on tenant BridgeInterfaces. The fork refuses uplinks.
+- **Vendors other than SR Linux.** The fork allows SR Linux and SR OS nodes for cross-namespace use and refuses others; only SR Linux was tested.
+- **UI changes** (G10). Documented with a proposed solution, not built.
+- **Nutanix integration.** Outside V1 scope in the v2.0 requirements document.
+- **Production readiness.** Both apps are unsupported dev builds from a private catalog and registry.
+
+**Not needed for tenants**
+
+- **IP, IP-in-subnet and subnet allocation pools.** Services references only index pools, and IRB addresses are explicit.
+- **Fabric pools** (ASN, LAG, loopback, system IP, management, ES index, subinterface index, VLAN). An L2 VNET uses only the three tenant pools: EVI, VNI and tunnel index.
+- **Fabric, node, topology and Interface management.** The Platform owns these; tenants see only their Granted Interfaces.
+- **Read access to the Platform namespace.** Tenants get what they need through Granted Interfaces and their own service status and alarms.
 
 ## Live demo state (lab)
 

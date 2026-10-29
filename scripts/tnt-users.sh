@@ -4,9 +4,11 @@
 # The role's tableRules let the namespace dashboard show the tenant's own alarms and node state (none: nodes are Platform-owned).
 # Tenants read only their three Platform-provided pools (tnt-trim-pools.sh removes the rest). With pools set to
 # readWrite, the pools step shows the fork still refuses numbers outside the Tenant ranges.
-# Usage: tnt-users.sh apply|test|dash|pools|delete   (dash: dashboard EQL as each tenant; pools: tenant-owned pool test)
+# Tenants may author Filters, QoS ingress/egress policies and routing policies in their own namespace, and read
+# ForwardingClasses and Queues. Node-wide kinds (ControlPlaneFilter, PolicyAttachment) and app deployments are not granted.
+# Usage: tnt-users.sh apply|test|dash|pools|policies|delete   (dash: dashboard EQL; pools / policies: permission tests)
 set -eu
-STEP=${1:?apply|test|dash|pools|delete}
+STEP=${1:?apply|test|dash|pools|policies|delete}
 SSH=/tmp/k0r4_key_tntusers
 cp /mnt/c/Users/darrenri/.ssh/id_rsa "$SSH"
 chmod 600 "$SSH"
@@ -66,6 +68,11 @@ def role(ns):
             {"apiGroups": ["services.eda.nokia.com"], "resources": ["*"], "permissions": "read"},
             {"apiGroups": ["core.eda.nokia.com"], "resources": ["indexallocationpools"], "permissions": "read"},
             {"apiGroups": [TG], "resources": ["grantedinterfaces"], "permissions": "read"},
+            {"apiGroups": ["filters.eda.nokia.com"], "resources": ["filters", "prefixsets"], "permissions": "readWrite"},
+            {"apiGroups": ["qos.eda.nokia.com"], "resources": ["ingresspolicys", "egresspolicys"], "permissions": "readWrite"},
+            {"apiGroups": ["qos.eda.nokia.com"], "resources": ["forwardingclasss", "queues"], "permissions": "read"},
+            {"apiGroups": ["routingpolicies.eda.nokia.com"], "resources": ["policys", "prefixsets", "communitysets", "aspathsets", "tagsets"],
+             "permissions": "readWrite"},
         ],
         "tableRules": [{"path": ".namespace.resources.**", "permissions": "read"},
                        {"path": ".namespace.alarms.**", "permissions": "read"},
@@ -183,6 +190,49 @@ if STEP == "pools":
     print("tenant-a creates a pool in the Platform namespace:", run(ta, [pool("a-in-base", BASE, 10500, 10)], True, "tenant-a pool in Platform"))
     print("cleanup:", run(ta, [{"type": {"delete": {"gvk": POOL_GVK, "name": n, "namespace": "tenant-a"}}} for n in ("a-own-evi", "a-bad-evi")],
                           False, "tenant-a delete test pools"))
+
+if STEP == "policies":
+    def probe(tok, title, gv, kind, name, ns, spec):
+        cr = {"apiVersion": gv, "kind": kind, "metadata": {"name": name, "namespace": ns}, "spec": spec}
+        st, res = call(tok, "POST", "/core/transaction/v2", {"crs": [{"type": {"create": {"value": cr}}}], "description": "policy test: " + title, "dryRun": True})
+        tid = res.get("id") if isinstance(res, dict) else None
+        if not tid:
+            detail = res.get("causeIndexedCollection") if isinstance(res, dict) and res.get("causeIndexedCollection") else res
+            print("  %-52s POST %s %s" % (title, st, brief(detail, 140 if st == 403 else 700))); return
+        for _ in range(60):
+            _, s = call(tok, "GET", "/core/transaction/v2/result/summary/%s" % tid)
+            if isinstance(s, dict) and str(s.get("state", "")).lower() in ("complete", "failed"): break
+            time.sleep(2)
+        out = "dry-run txn %s %s" % (tid, "OK" if s.get("success") else "FAILED")
+        if not s.get("success"):
+            _, ex = call(tok, "GET", "/core/transaction/v2/result/execution/%s" % tid)
+            errs = []
+            if isinstance(ex, dict):
+                for i in ex.get("intentsRun") or []:
+                    errs += [er.get("rawError") or er.get("message") or er for er in i.get("errors") or []]
+                errs += ex.get("generalErrors") or []
+            out += " " + brief(errs or ex, 500)
+        print("  %-52s %s" % (title, out))
+    def lst(tok, title, path):
+        st, res = call(tok, "GET", path)
+        n = len(res.get("items") or []) if isinstance(res, dict) else "-"
+        print("  %-52s GET %s items=%s" % (title, st, n))
+    FILTER = {"entries": [{"type": "IPv4", "ipEntry": {"action": "Accept"}}]}
+    IPOL = {"policers": [{"committedRateKbps": 100000, "committedBurstSizeBytes": 16000}]}
+    RPOL = {"defaultAction": {"policyResult": "Reject"}}
+    PSET = {"prefixes": [{"prefix": "10.99.0.0/24", "startRange": 24, "endRange": 24}]}
+    ta = login("tenant-a", "password")
+    print("== tenant-a")
+    lst(ta, "list own ForwardingClasses (read)", "/apps/qos.eda.nokia.com/v2/namespaces/tenant-a/forwardingclasss")
+    lst(ta, "list own Queues (read)", "/apps/qos.eda.nokia.com/v2/namespaces/tenant-a/queues")
+    probe(ta, "create Filter in tenant-a", "filters.eda.nokia.com/v1", "Filter", "a-web", "tenant-a", FILTER)
+    probe(ta, "create IngressPolicy in tenant-a", "qos.eda.nokia.com/v2", "IngressPolicy", "a-rate", "tenant-a", IPOL)
+    probe(ta, "create routing Policy in tenant-a", "routingpolicies.eda.nokia.com/v1", "Policy", "a-deny", "tenant-a", RPOL)
+    probe(ta, "create routing PrefixSet in tenant-a", "routingpolicies.eda.nokia.com/v1", "PrefixSet", "a-net", "tenant-a", PSET)
+    probe(ta, "create Filter in tenant-b (expect 403)", "filters.eda.nokia.com/v1", "Filter", "a-web", "tenant-b", FILTER)
+    probe(ta, "create Filter in the Platform namespace (expect 403)", "filters.eda.nokia.com/v1", "Filter", "a-web", BASE, FILTER)
+    probe(ta, "create ControlPlaneFilter in tenant-a (expect 403)", "filters.eda.nokia.com/v1", "ControlPlaneFilter", "a-cpm", "tenant-a", {})
+    probe(ta, "create ForwardingClass in tenant-a (expect 403)", "qos.eda.nokia.com/v2", "ForwardingClass", "a-fc", "tenant-a", {})
 
 if STEP == "test":
     def lst(tok, path):
